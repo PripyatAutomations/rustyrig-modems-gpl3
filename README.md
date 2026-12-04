@@ -1,0 +1,80 @@
+# RustyRig optional GPLv3 modem workers
+
+This repository is intentionally separate from GPLv2 **rustyrig-fw**.
+The workers are independent executables, not libraries linked into the core.
+The core's worker registry, routing and UI are GPLv2-only; when these optional
+executables are installed, the existing launcher discovers them under
+`/usr/libexec/rustyrig/modems/`.
+
+## Workers
+
+| Executable | Modes | Current capability |
+| --- | --- | --- |
+| `rrmodem-domino` | DominoEX5/11/16/22, including reverse | RX only; native 16/44.1/48k FD4 |
+| `rrmodem-contestia` | Contestia 4–64 tones, 125–2000 Hz | RX only; 16k FD4 |
+| `rrmodem-throb` | Throb1/2/4 and ThrobX1/2/4, including reverse | **Experimental RX only**, native 16/44.1/48k FD4 |
+| `rrmodem-olivia` | Olivia (4–64 tones, 125–2000 Hz) | RX and existing experimental TX; only with explicit host TX/PTT authorization |
+
+The receiver workers publish bounded newline-delimited `domino.decode`,
+`contestia.decode` and `throb.decode` JSON records to FD1. FD4 is
+mono signed 16-bit little-endian PCM. Only the independently reviewed
+open-protocol Olivia worker offers FD5 TX samples. **Nothing in this
+package may directly key a rig or operate a transmit audio device.**
+Core TX/permission/band-plan safety policy remains authoritative.
+
+Throb and ThrobX currently have deterministic two-tone detection,
+mode tables, 1/2/4 baud timing and forward/reverse support. AFC, timing
+recovery, weak-signal robustness and independent on-air verification
+are still to do. These workers are *not* claimed to be RF-proven.
+
+## Build and test
+
+```sh
+make -j"$(nproc)"
+make test
+sudo make install
+```
+
+The build fetches `jfrancis42/olivia-modem` into `ext/olivia-modem`
+when absent, without overwriting an existing checkout. Tests generate
+synthetic PCM only; fixture generators never connect to FD5 or PTT.
+
+To build an installable Debian package from rrpk:
+
+```sh
+cd rrpk
+./update-all.sh
+./build-debs.sh --with-client
+```
+
+`rrpk` discovers this repo once it has Debian packaging. The source package
+`rustyrig-modems-gpl3` installs independent files only. The GPLv2
+`rustyrig-modems` package must not ship duplicates of these executables.
+
+**Offline/reproducible Debian builds:** the upstream Jalocha SDK must
+already be present under `ext/olivia-modem`. A separate vendored source
+tarball, signed release source or Debian SDK package is preferable to
+network fetches during distribution builds.
+
+## License provenance
+
+* DominoEX uses fldigi's GPL-3-or-later Varicode table with attribution
+  in `domino/domino-varicode.h`.
+* Throb/ThrobX character/pair mapping follows fldigi's GPL-3-or-later
+  implementation (W1HKJ contributors), with attribution in the worker.
+* Contestia uses Jalocha's GPLv3 DSP algorithm through the external
+  `olivia-modem` source dependency.
+* Olivia uses `jfrancis42/olivia-modem`, marked GPL-3-or-later.
+
+See `LICENSE`. The core source does not copy or link these implementations.
+This process boundary does not by itself settle every distribution/license
+question; package provenance and notices should be reviewed before release.
+
+## Future decoding/TX
+
+A decoder's presence **never grants transmit rights**. Proprietary/closed
+mode implementations may be passive decoders only. Every future TX worker
+requires independently verified open licensing and protocol access,
+amateur-band regulatory review, and explicit capability/permissions
+enforced in the GPLv2 application. Synthesized test waveforms are not
+permission to transmit.
