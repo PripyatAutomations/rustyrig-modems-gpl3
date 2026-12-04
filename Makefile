@@ -14,7 +14,7 @@ OLIVIA_SRC ?= ext/olivia-modem
 PARALLEL ?= $(shell nproc 2>/dev/null || echo 1)
 
 .PHONY: all fetch test install clean deb
-all: rrmodem-domino rrmodem-contestia
+all: rrmodem-domino rrmodem-contestia rrmodem-throb
 
 # External dependency is GPL-3+ licensed Jalocha/Olivia source; never vendor
 # it into the GPLv2 application, and never overwrite an existing checkout.
@@ -26,6 +26,9 @@ fetch:
 	  mkdir -p "$(dir $(OLIVIA_SRC))"; \
 	  $(GIT) clone --depth=1 https://github.com/jfrancis42/olivia-modem.git "$(OLIVIA_SRC)"; \
 	fi
+
+rrmodem-throb: throb/rrmodem-throb.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 $(LDFLAGS) -o "$@" "$<" $(LDLIBS)
 
 rrmodem-domino: domino/rrmodem-domino.c domino/domino-varicode.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 $(LDFLAGS) -o "$@" "$<" $(LDLIBS)
@@ -39,14 +42,15 @@ build/tests/contestia-fixture: tests/contestia_fixture.cpp | fetch
 
 test: rrmodem-domino rrmodem-contestia build/tests/contestia-fixture
 	python3 tests/domino_worker.py ./rrmodem-domino
+	python3 tests/throb_worker.py ./rrmodem-throb
 	python3 tests/contestia_worker.py ./rrmodem-contestia ./build/tests/contestia-fixture
 
 install: all
 	install -d "$(DESTDIR)$(MODEMDIR)"
-	install -m 0755 rrmodem-domino rrmodem-contestia "$(DESTDIR)$(MODEMDIR)/"
+	install -m 0755 rrmodem-domino rrmodem-contestia rrmodem-throb "$(DESTDIR)$(MODEMDIR)/"
 
 clean:
-	rm -rf build rrmodem-domino rrmodem-contestia
+	rm -rf build rrmodem-domino rrmodem-contestia rrmodem-throb
 
 # rrpk expects make deb and a .changes manifest in the source parent.
 deb:
