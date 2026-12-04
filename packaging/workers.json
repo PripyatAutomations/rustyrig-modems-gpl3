@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "package": "rustyrig-modems-gpl3",
+  "license": "GPL-3.0-or-later",
+  "executable_dir": "/usr/libexec/rustyrig/modems",
+  "workers": [
+    {
+      "engine": "psk",
+      "executable": "rrmodem-psk",
+      "modes": [
+        "BPSK31",
+        "QPSK31",
+        "BPSK63",
+        "BPSK125",
+        "QPSK63",
+        "QPSK125"
+      ],
+      "rx_rates_hz": [
+        16000
+      ],
+      "tx_pcm": true,
+      "tx_mode_policy": "open-reviewed-host-authorized",
+      "ptt": false
+    },
+    {
+      "engine": "olivia",
+      "executable": "rrmodem-olivia",
+      "modes": [
+        "Olivia 4-64 tones x 125-2000 Hz"
+      ],
+      "rx_rates_hz": [
+        16000
+      ],
+      "tx_pcm": true,
+      "tx_mode_policy": "open-reviewed-host-authorized",
+      "ptt": false
+    },
+    {
+      "engine": "domino",
+      "executable": "rrmodem-domino",
+      "modes": [
+        "DOMINOEX5",
+        "DOMINOEX11",
+        "DOMINOEX16",
+        "DOMINOEX22",
+        "reverse"
+      ],
+      "rx_rates_hz": [
+        16000,
+        44100,
+        48000
+      ],
+      "tx_pcm": false,
+      "ptt": false
+    },
+    {
+      "engine": "contestia",
+      "executable": "rrmodem-contestia",
+      "modes": [
+        "Contestia 4-64 tones x 125-2000 Hz"
+      ],
+      "rx_rates_hz": [
+        16000
+      ],
+      "tx_pcm": false,
+      "ptt": false
+    },
+    {
+      "engine": "throb",
+      "executable": "rrmodem-throb",
+      "modes": [
+        "THROB1",
+        "THROB2",
+        "THROB4",
+        "THROBX1",
+        "THROBX2",
+        "THROBX4",
+        "reverse"
+      ],
+      "rx_rates_hz": [
+        16000,
+        44100,
+        48000
+      ],
+      "tx_pcm": false,
+      "ptt": false,
+      "experimental": true
+    }
+  ]
+}
