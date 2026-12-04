@@ -18,6 +18,7 @@ executables are installed, the existing launcher discovers them under
 | `rrmodem-ifkp` | IFKP0.5/1/2 | Experimental text RX only, native 16/44.1/48k FD4 |
 | `rrmodem-fsq` | FSQ1.5/2/3/4.5/6 | Experimental text RX only, native 16/44.1/48k FD4 |
 | `rrmodem-rsid` | 145 primary + 57 extended RSID mode identifiers | Experimental mode-identification RX only, native 16/44.1/48k FD4 |
+| `rrmodem-pi4` | PI4 4-FSK/6 baud, 146 symbols, known beacon call | Experimental **known-call matched** RX only; native 16/44.1/48 kHz FD4 |
 
 The receiver workers publish bounded newline-delimited `domino.decode`,
 `contestia.decode` and `throb.decode` JSON records to FD1. FD4 is
@@ -47,6 +48,25 @@ or imply that every identified mode has an installed decoder.
 The first receiver is tuned to an explicit center and accepts roughly
 ±a symbol-bin tuning tolerance, rather than scanning an entire waterfall;
 wideband detection and live-RF robustness are future work.
+
+OZ7IGY's [Next Generation Beacon](https://www.oz7igy.dk/) runs
+PI4 + CW + carrier on a repeating 60-second UTC cadence. The experimental
+`rrmodem-pi4` process recognizes a **known expected callsign** (default
+`OZ7IGY`) by correlation against the published 146-symbol PI4 reference.
+It is not yet a general Viterbi/Fano decoder of arbitrary unknown calls;
+AFC, distant/weak station acquisition, robust real-air testing, and an
+automatic full-minute PI4/CW/carrier analyzer are future work. Its arguments
+are `[CALL=OZ7IGY] [carrier_hz=800] [16000|44100|48000]`,
+and the receiver emits structured `pi4.decode` events with the expected
+call, `matched_symbols` and `match_quality`. There is **no TX**.
+
+For a USB receiver, set the VFO 800 Hz **below** the nominal OZ7IGY
+carrier frequency (e.g. 28.270200 MHz dial for 28.271000 MHz RF),
+then feed its 16/44.1/48 kHz S16LE mono audio into FD4. During the CW
+portion, the separate GPLv2 `rrmodem-cw` worker can decode FSK
+Morse with `12 800 <RATE> 250` or `12 800 <RATE> 400`. Its
+independently synthesized one-minute recordings live **only** in the
+optional `rustyrig-testdata` package.
 
 Throb and ThrobX currently have deterministic two-tone detection,
 mode tables, 1/2/4 baud timing and forward/reverse support. AFC, timing
@@ -90,6 +110,7 @@ network fetches during distribution builds.
   implementation (W1HKJ contributors), with attribution in the worker.
 * Contestia uses Jalocha's GPLv3 DSP algorithm through the external
   `olivia-modem` source dependency.
+* PI4 known-message receive and reference vector use OZ2M's published PI4 protocol and OZ7IGY example, isolated under GPLv3.
 * RSID labels and GF(16) receive encoding follow fldigi GPLv3-or-later `src/rsid/rsid.cxx` and `src/rsid/rsid_defs.cxx`, W1HKJ/M0GLD/VK2ETA contributors.
 * IFKP and FSQ character mappings are adapted from fldigi's GPLv3-or-later `ifkp_varicode.cxx` and `fsq_varicode.cxx` (Dave Freese W1HKJ, Murray Greenman ZL1BPU).
 * Olivia uses `jfrancis42/olivia-modem`, marked GPL-3-or-later.
