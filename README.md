@@ -14,11 +14,11 @@ executables are installed, the existing launcher discovers them under
 | `rrmodem-contestia` | Contestia 4–64 tones, 125–2000 Hz | RX only; 16k FD4 |
 | `rrmodem-throb` | Throb1/2/4 and ThrobX1/2/4, including reverse | **Experimental RX only**, native 16/44.1/48k FD4 |
 | `rrmodem-olivia` | Olivia (4–64 tones, 125–2000 Hz) | RX and existing experimental TX; only with explicit host TX/PTT authorization |
+| `rrmodem-psk` | BPSK31/63/125, QPSK31/63/125 | RX and separately gated open-protocol TX |
 
 The receiver workers publish bounded newline-delimited `domino.decode`,
 `contestia.decode` and `throb.decode` JSON records to FD1. FD4 is
-mono signed 16-bit little-endian PCM. Only the independently reviewed
-open-protocol Olivia worker offers FD5 TX samples. **Nothing in this
+mono signed 16-bit little-endian PCM. Only the open-protocol PSK and Olivia workers offer FD5 TX samples. **Nothing in this
 package may directly key a rig or operate a transmit audio device.**
 Core TX/permission/band-plan safety policy remains authoritative.
 
@@ -35,8 +35,8 @@ make test
 sudo make install
 ```
 
-The build fetches `jfrancis42/olivia-modem` into `ext/olivia-modem`
-when absent, without overwriting an existing checkout. Tests generate
+The build fetches `jfrancis42/libpsk` and `jfrancis42/olivia-modem` into `ext/`
+when absent, without overwriting existing checkouts. Tests generate
 synthetic PCM only; fixture generators never connect to FD5 or PTT.
 
 To build an installable Debian package from rrpk:
@@ -65,6 +65,7 @@ network fetches during distribution builds.
 * Contestia uses Jalocha's GPLv3 DSP algorithm through the external
   `olivia-modem` source dependency.
 * Olivia uses `jfrancis42/olivia-modem`, marked GPL-3-or-later.
+* PSK uses `jfrancis42/libpsk`. Its README has conflicting license statements (MIT in the introduction and source comments, GPL-3.0 in the license section). Until an authoritative clarification is obtained, this standalone worker treats it conservatively as GPLv3.
 
 See `LICENSE`. The core source does not copy or link these implementations.
 This process boundary does not by itself settle every distribution/license
