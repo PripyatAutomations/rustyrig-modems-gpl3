@@ -5,6 +5,7 @@ This module synthesizes sound solely for offline FD4 tests; it has no TX
 device, FD5, PTT, rig interface, or transmit permission.
 """
 import json,math,os,random,struct,subprocess,sys
+import importlib.util,pathlib,tempfile,wave
 IFKP=os.path.abspath(sys.argv[1])
 FSQ=os.path.abspath(sys.argv[2])
 TEXT="CQ TEST 599 DE K1ABC"
@@ -82,5 +83,32 @@ for worker,modes in ((IFKP,["IFKP05","IFKP1","IFKP2"]),
         decoded=run(worker,mode,rate,make_pcm(TEXT,mode,rate))
         assert TEXT in decoded,(mode,rate,repr(decoded))
     assert not run(worker,modes[0],16000,bytes(32000))
+
+# Optional independent recordings live in rustyrig-testdata, not this
+# package or the GPLv2 application. CI checks out that source explicitly.
+repo=pathlib.Path(__file__).resolve().parents[1]
+optional=os.environ.get("RUSTYRIG_TESTDATA_GENERATOR")
+paths=([pathlib.Path(optional)] if optional else [])+[
+    repo/"rustyrig-testdata/tools/generate-modem-testdata.py",
+    repo.parent/"rustyrig-testdata/tools/generate-modem-testdata.py",
+    pathlib.Path("/usr/share/rustyrig/testdata/tools/generate-modem-testdata.py")
+]
+fixture=next((p for p in paths if p.is_file()),None)
+if fixture:
+    spec=importlib.util.spec_from_file_location("rr_ifkplus_recording",fixture)
+    gen=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gen)
+    with tempfile.TemporaryDirectory() as folder:
+        for worker,mode,fn in ((IFKP,"IFKP1","ifkp1-cq-test-599.wav"),
+                               (FSQ,"FSQ3","fsq3-cq-test-599.wav")):
+            path=pathlib.Path(folder)/fn
+            gen.ifkp_fsq(path,fsq=worker==FSQ)
+            with wave.open(str(path),"rb") as wav:
+                assert wav.getnchannels()==1 and wav.getframerate()==16000
+                result=run(worker,mode,16000,wav.readframes(wav.getnframes()))
+            assert TEXT in result,(mode,"optional-testdata",repr(result))
+    print("PASS: independent optional rustyrig-testdata IFKP1/FSQ3 PCM WAVs")
+else:
+    print("SKIP: independent rustyrig-testdata IFKP/FSQ recordings unavailable")
 
 print("PASS: IFKP05/1/2 and FSQ15/2/3/45/6 33-tone RX, 16/44.1/48k PCM, invalid arguments and silence")
