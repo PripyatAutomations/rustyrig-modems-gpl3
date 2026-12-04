@@ -101,4 +101,36 @@ assert not decode(synth(16000),call="K1ABC",rate=16000)
 rng=random.Random(90)
 shuffled=list(SYMBOLS);rng.shuffle(shuffled)
 assert not decode(synth(16000,sequence="".join(shuffled)),rate=16000)
+# Optional full one-minute PI4/CW/carrier fixture is owned by the
+# independently installed rustyrig-testdata package.
+import importlib.util
+import pathlib
+import tempfile
+import wave
+repo=pathlib.Path(__file__).resolve().parents[1]
+optional=os.environ.get("RUSTYRIG_TESTDATA_GENERATOR")
+paths=([pathlib.Path(optional)] if optional else [])+[
+    repo/"rustyrig-testdata/tools/generate-modem-testdata.py",
+    repo.parent/"rustyrig-testdata/tools/generate-modem-testdata.py",
+    pathlib.Path("/usr/share/rustyrig/testdata/tools/generate-modem-testdata.py")
+]
+fixture=next((p for p in paths if p.is_file()),None)
+if fixture:
+    spec=importlib.util.spec_from_file_location("rr_pi4_recording",fixture)
+    gen=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gen)
+    with tempfile.TemporaryDirectory() as folder:
+        for shift in (250,400):
+            path=pathlib.Path(folder)/f"oz7igy-pi4-cw-fsk{shift}-60s.wav"
+            gen.oz7igy_pi4_cw(path,fsk_shift=shift)
+            with wave.open(str(path),"rb") as wav:
+                assert wav.getnchannels()==1 and wav.getframerate()==16000
+                assert wav.getnframes()==60*16000
+                events=decode(wav.readframes(wav.getnframes()),rate=16000)
+            assert len(events)==1,(shift,events)
+            assert events[0]["call"]=="OZ7IGY",(shift,events)
+    print("PASS: optional 60-second OZ7IGY PI4/CW250/CW400/carrier WAVs")
+else:
+    print("SKIP: optional OZ7IGY PI4 recordings unavailable")
+
 print("PASS: PI4 known-beacon OZ7IGY 146-symbol 4-FSK RX from native 16/44.1/48k, detune, silence, wrong beacon")
