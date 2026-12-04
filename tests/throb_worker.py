@@ -58,7 +58,8 @@ def decode(data,mode,rate):
         rows=[json.loads(line) for line in out.splitlines()]
         assert all(row["type"]=="throb.decode" and row["mode"]==mode.rstrip("R")
                    and row["reverse"]==mode.endswith("R")
-                   and row["center_hz"]==1500 for row in rows),rows
+                   and row["center_hz"]==1500 and
+                   0.<=row["quality_db"]<=60. for row in rows),rows
         return "".join(row["text"] for row in rows)
     finally:
         if wr>=0:os.close(wr)
