@@ -18,6 +18,8 @@ jobs:
         run: test -f rustyrig-testdata/tools/generate-modem-testdata.py
       - name: Build standalone GPLv3 decoders
         run: make -j2 all
+      - name: RSID primary and extended identifier smoke
+        run: python3 tests/rsid_worker.py ./rrmodem-rsid
       - name: Independent synthetic audio checks
         run: make test
       - name: Deny TX/FD5 to receive-only workers
