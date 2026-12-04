@@ -1,4 +1,4 @@
-rustyrig-modems-gpl3 (0.1.0-1) testing; urgency=medium
+rustyrig-modems-gpl3 (0.1.0) testing; urgency=medium
 
   * Initial optional GPLv3 decoder workers for RustyRig.
   * Package receive-only DominoEX and Contestia workers separately from
