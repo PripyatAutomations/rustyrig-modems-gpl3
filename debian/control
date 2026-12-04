@@ -14,8 +14,9 @@ Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}
 Recommends: rustyrig-modems
 Description: Optional GPLv3 software-radio receiver workers for RustyRig
- Independently licensed receive-only decoder subprocesses for DominoEX
- and Contestia digital-radio modes. Workers use the same RustyRig
+ Independently licensed receiver subprocesses for DominoEX, Contestia
+ and Throb/ThrobX, plus open-protocol PSK and Olivia RX/TX workers. Workers use the same RustyRig
  process/PCM API but do not link against the GPLv2 application.
- Installs under /usr/libexec/rustyrig/modems and never opens PTT or
- a transmit PCM channel.
+ Installs under /usr/libexec/rustyrig/modems. Only PSK and Olivia
+ provide transmit PCM; all PTT and TX authorization remains in the
+ separately licensed RustyRig host.
