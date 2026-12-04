@@ -87,6 +87,7 @@ test: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk 
 install: all
 	install -d "$(DESTDIR)$(MODEMDIR)"
 	install -m 0755 rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk "$(DESTDIR)$(MODEMDIR)/"
+	install -Dm644 packaging/workers.json "$(DESTDIR)$(PREFIX)/share/rustyrig/modems/gpl3-workers.json"
 
 clean:
 	rm -rf build rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk
