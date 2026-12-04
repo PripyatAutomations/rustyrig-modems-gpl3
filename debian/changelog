@@ -1,0 +1,7 @@
+rustyrig-modems-gpl3 (0.1.0-1) testing; urgency=medium
+
+  * Initial optional GPLv3 decoder workers for RustyRig.
+  * Package receive-only DominoEX and Contestia workers separately from
+    RustyRig's GPLv2 application.
+
+ -- Pripyat Automations <dangerousdevices@istabpeople.com>  Fri, 04 Dec 2026 12:00:00 -0500
