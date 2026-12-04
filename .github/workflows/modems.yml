@@ -25,17 +25,17 @@ jobs:
       - name: Deny TX/FD5 to receive-only workers
         run: |
           ! grep -nE '(^|[^0-9])((send|write)[(][ ]*5[ ,]|RR_MODEM_FD_PCM_TX|PTT_ON|TX_AUDIO)' \
-            domino/rrmodem-domino.c contestia/rrmodem-contestia.cpp throb/rrmodem-throb.c ifkplus/rrmodem-ifkplus.c rsid/rrmodem-rsid.c
+            domino/rrmodem-domino.c contestia/rrmodem-contestia.cpp throb/rrmodem-throb.c ifkplus/rrmodem-ifkplus.c rsid/rrmodem-rsid.c pi4/rrmodem-pi4.c
       - name: Validate capability manifest and TX allowlist
         run: |
           python3 - <<'PY'
           import json
           doc=json.load(open("packaging/workers.json"))
           entries={x["engine"]:x for x in doc["workers"]}
-          assert set(entries)=={"domino","contestia","throb","psk","olivia","ifkp","fsq","rsid"}
+          assert set(entries)=={"domino","contestia","throb","psk","olivia","ifkp","fsq","rsid","pi4"}
           assert {k for k,v in entries.items() if v["tx_pcm"]}=={"psk","olivia"}
           assert all(not x["ptt"] for x in entries.values())
-          assert all(not entries[k]["tx_pcm"] for k in ("domino","contestia","throb","ifkp","fsq","rsid"))
+          assert all(not entries[k]["tx_pcm"] for k in ("domino","contestia","throb","ifkp","fsq","rsid","pi4"))
           PY
       - name: Debian packaging metadata
         run: |
