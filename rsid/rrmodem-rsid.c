@@ -201,8 +201,8 @@ int main(int argc,char **argv) {
    rsid_rx_t *r=calloc(1,sizeof(*r));
    if(!r)return 1;
    r->center=1500;r->input_rate=16000;
-   if((argc>1&&!parse(&r->center,300,5000)) ||
-      (argc>2&&!parse(&r->input_rate,16000,48000)) ||
+   if((argc>1&&!parse(&r->center,argv[1],300,5000)) ||
+      (argc>2&&!parse(&r->input_rate,argv[2],16000,48000)) ||
       !rr_rx_rate_config(&r->input,r->input_rate) ||
       r->center<=7*RR_RSID_SPACING+150 ||
       r->center+8*RR_RSID_SPACING>=RR_RSID_RATE/2.-150) {
