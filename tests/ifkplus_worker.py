@@ -58,7 +58,14 @@ def run(worker,mode,rate,pcm):
     os.close(reading)
     try:
         for i in range(0,len(pcm),8191):
-            os.write(writing,pcm[i:i+8191])
+            try:
+                os.write(writing,pcm[i:i+8191])
+            except BrokenPipeError as error:
+                out,err=process.communicate(timeout=8)
+                raise AssertionError(
+                    (mode,rate,"worker exited during PCM feed",
+                     process.returncode,err[-1000:],out[-300:],i,len(pcm))
+                ) from error
         os.close(writing);writing=-1
         output,errors=process.communicate(timeout=100)
         assert process.returncode==0,(mode,rate,errors[-500:])
