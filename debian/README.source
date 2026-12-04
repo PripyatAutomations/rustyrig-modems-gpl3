@@ -1,0 +1,6 @@
+The external Jalocha Olivia DSP dependency is downloaded by
+"make fetch" into ext/olivia-modem. A reproducible Debian source
+upload should vendor a verified source archive or use a separate
+Debian-packaged Jalocha SDK before building in an offline sandbox.
+rrpk's source checkout builds may use make fetch before packaging.
+Do not add GPLv3 code to the GPLv2 rustyrig-fw tree.
