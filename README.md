@@ -15,6 +15,8 @@ executables are installed, the existing launcher discovers them under
 | `rrmodem-throb` | Throb1/2/4 and ThrobX1/2/4, including reverse | **Experimental RX only**, native 16/44.1/48k FD4 |
 | `rrmodem-olivia` | Olivia (4–64 tones, 125–2000 Hz) | RX and existing experimental TX; only with explicit host TX/PTT authorization |
 | `rrmodem-psk` | BPSK31/63/125, QPSK31/63/125 | RX and separately gated open-protocol TX |
+| `rrmodem-ifkp` | IFKP0.5/1/2 | Experimental text RX only, native 16/44.1/48k FD4 |
+| `rrmodem-fsq` | FSQ1.5/2/3/4.5/6 | Experimental text RX only, native 16/44.1/48k FD4 |
 
 The receiver workers publish bounded newline-delimited `domino.decode`,
 `contestia.decode` and `throb.decode` JSON records to FD1. FD4 is
@@ -25,6 +27,14 @@ Core TX/permission/band-plan safety policy remains authoritative.
 Contestia accepts the genuine audio capture clock as its third argument:
 `rrmodem-contestia 8 250 48000`. Its native-rate receive adapter
 filters before conversion to the upstream 8k DSP clock; FD5 remains absent.
+
+IFKP and FSQ use the same independent 33-tone differential symbol detector,
+with distinct original fldigi GPLv3 receive-code tables and protocol framing.
+Their mode arguments are `IFKP05`, `IFKP1`, `IFKP2` and `FSQ15`,
+`FSQ2`, `FSQ3`, `FSQ45`, `FSQ6`. They decode plain text events only.
+**IFKP picture reception, FSQ directed-message parsing, symbol clock recovery,
+AFC, and real-world interoperability remain unverified.** They have no FD5
+or rig PTT logic, and must not be advertised as TX capable.
 
 Throb and ThrobX currently have deterministic two-tone detection,
 mode tables, 1/2/4 baud timing and forward/reverse support. AFC, timing
@@ -68,6 +78,7 @@ network fetches during distribution builds.
   implementation (W1HKJ contributors), with attribution in the worker.
 * Contestia uses Jalocha's GPLv3 DSP algorithm through the external
   `olivia-modem` source dependency.
+* IFKP and FSQ character mappings are adapted from fldigi's GPLv3-or-later `ifkp_varicode.cxx` and `fsq_varicode.cxx` (Dave Freese W1HKJ, Murray Greenman ZL1BPU).
 * Olivia uses `jfrancis42/olivia-modem`, marked GPL-3-or-later.
 * PSK uses `jfrancis42/libpsk`. Its README has conflicting license statements (MIT in the introduction and source comments, GPL-3.0 in the license section). Until an authoritative clarification is obtained, this standalone worker treats it conservatively as GPLv3.
 
