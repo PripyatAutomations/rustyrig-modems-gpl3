@@ -81,7 +81,7 @@ rrmodem-throb: throb/rrmodem-throb.c
 rrmodem-domino: domino/rrmodem-domino.c domino/domino-varicode.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 $(LDFLAGS) -o "$@" "$<" $(LDLIBS)
 
-rrmodem-contestia: contestia/rrmodem-contestia.cpp | fetch
+rrmodem-contestia: contestia/rrmodem-contestia.cpp common/rx-rate.h | fetch
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -I"$(OLIVIA_SRC)/include" $(LDFLAGS) -o "$@" "$<" $(LDLIBS)
 
 build/tests/contestia-fixture: tests/contestia_fixture.cpp | fetch
