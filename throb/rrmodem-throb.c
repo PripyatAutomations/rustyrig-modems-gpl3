@@ -43,7 +43,7 @@ static void stop(int signum){(void)signum;running=0;}
 typedef struct {
    unsigned rate,center,baud,tones,variant;
    bool extended,reverse,locked,shift;
-   double spacing,step,boundary;
+   double spacing,step,boundary,quality_db;
    uint64_t samples,last_char;
    unsigned buffered,buffer_target,quiet;
    int16_t ring[RING_LEN],startup[BUFFER_LEN];
@@ -93,9 +93,9 @@ static void publish(throb_t *t) {
    char line[520];
    int len=snprintf(line,sizeof(line),
       "{\"type\":\"throb.decode\",\"mode\":\"THROB%s%u\","
-      "\"center_hz\":%u,\"reverse\":%s,\"locked\":true,\"text\":\"%s\"}\n",
+      "\"center_hz\":%u,\"reverse\":%s,\"locked\":true,\"quality_db\":%.1f,\"text\":\"%s\"}\n",
       t->extended?"X":"",t->baud,t->center,
-      t->reverse?"true":"false",escaped);
+      t->reverse?"true":"false",t->quality_db,escaped);
    if(len>0&&(size_t)len<sizeof(line))
       if(write(STDOUT_FILENO,line,(size_t)len)!=(ssize_t)len){/* drop */}
    t->used=0;
@@ -163,6 +163,13 @@ static void locked_sample(throb_t *t,int16_t pcm) {
          else if(power[k]>second){second=power[k];other=k;}
       }
       if(strongest>0.00002&&strongest>total/t->tones*2.0) {
+         /* Diagnostic signal-to-off-tone quality, not a calibrated
+          * channel SNR. Bound it for a stable numeric JSON contract.
+          */
+         double background=fmax(1e-9,total-strongest-second);
+         double metric=10.*log10((strongest+second)/background);
+         if(!isfinite(metric))metric=0.;
+         t->quality_db=fmax(0.,fmin(60.,metric));
          if(!t->extended&&strongest>second*2.2)other=first;
          if(t->reverse){first=t->tones-1-first;other=t->tones-1-other;}
          if(first>other){unsigned swap=first;first=other;other=swap;}
