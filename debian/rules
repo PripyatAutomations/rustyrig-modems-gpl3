@@ -1,0 +1,15 @@
+#!/usr/bin/make -f
+%:
+	dh $@
+
+override_dh_auto_build:
+	$(MAKE) -j$(or $(filter-out 0,$(patsubst parallel=%,%,$(filter parallel=%,$(DEB_BUILD_OPTIONS)))),$(shell nproc)) all
+
+override_dh_auto_test:
+	:
+
+override_dh_auto_install:
+	$(MAKE) install DESTDIR=$(CURDIR)/debian/rustyrig-modems-gpl3
+
+override_dh_auto_clean:
+	$(MAKE) clean
