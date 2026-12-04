@@ -109,7 +109,7 @@ static void publish(rr_ifkplus_t *w) {
       w->fsq?"fsq":"ifkp",w->name,w->center,
       w->locked?"true":"false",w->quality,escaped);
    if(length>0&&(size_t)length<sizeof(output))
-      (void)write(STDOUT_FILENO,output,(size_t)length);
+      if(write(STDOUT_FILENO,output,(size_t)length)<0) { /* drop */ }
    w->text_count=0;
 }
 static void character(rr_ifkplus_t *w,int ch) {
