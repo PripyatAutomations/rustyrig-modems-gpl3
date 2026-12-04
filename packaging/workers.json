@@ -125,6 +125,23 @@
       "ptt": false,
       "experimental": true,
       "notes": "Plain text receive only; AFC, clock recovery and on-air fldigi interoperability pending"
+    },
+    {
+      "engine": "rsid",
+      "executable": "rrmodem-rsid",
+      "modes": [
+        "RSID primary 145 identifiers",
+        "RSID extended 57 identifiers (ESCAPE)"
+      ],
+      "rx_rates_hz": [
+        16000,
+        44100,
+        48000
+      ],
+      "tx_pcm": false,
+      "ptt": false,
+      "experimental": true,
+      "notes": "Receive-only fldigi RSID burst identification, fixed audio-center acquisition. No automated mode switching, no AFC or RF validation."
     }
   ]
 }
