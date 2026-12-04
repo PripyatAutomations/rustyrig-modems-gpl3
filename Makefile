@@ -11,14 +11,23 @@ LDLIBS ?= -lm
 PREFIX ?= /usr
 MODEMDIR ?= $(PREFIX)/libexec/rustyrig/modems
 OLIVIA_SRC ?= ext/olivia-modem
+PSK_SRC ?= ext/libpsk
+PSK_OBJECTS := $(addprefix build/psk/,$(addsuffix .o,varicode fir costas timing viterbi tx rx))
 PARALLEL ?= $(shell nproc 2>/dev/null || echo 1)
 
 .PHONY: all fetch test install clean deb
-all: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia
+all: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk
 
 # External dependency is GPL-3+ licensed Jalocha/Olivia source; never vendor
 # it into the GPLv2 application, and never overwrite an existing checkout.
 fetch:
+	@if test ! -f "$(PSK_SRC)/src/rx.c"; then \
+	  if test -e "$(PSK_SRC)"; then \
+	    echo "Incomplete PSK source: $(PSK_SRC)" >&2; exit 1; \
+	  fi; \
+	  mkdir -p "$(dir $(PSK_SRC))"; \
+	  $(GIT) clone --depth=1 https://github.com/jfrancis42/libpsk.git "$(PSK_SRC)"; \
+	fi
 	@if test ! -f "$(OLIVIA_SRC)/src/oliviamodem.cpp"; then \
 	  if test -e "$(OLIVIA_SRC)"; then \
 	    echo "Incomplete source: $(OLIVIA_SRC)" >&2; exit 1; \
@@ -26,6 +35,16 @@ fetch:
 	  mkdir -p "$(dir $(OLIVIA_SRC))"; \
 	  $(GIT) clone --depth=1 https://github.com/jfrancis42/olivia-modem.git "$(OLIVIA_SRC)"; \
 	fi
+
+build/psk/%.o: $(PSK_SRC)/src/%.c | fetch
+	@mkdir -p "$(@D)"
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -I"$(PSK_SRC)/include" -I"$(PSK_SRC)/src" -c -o "$@" "$<"
+
+build/libpsk.a: $(PSK_OBJECTS)
+	ar rcs "$@" $^
+
+rrmodem-psk: psk/rrmodem-psk.c common/pcm-input.h build/libpsk.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -pthread -I"$(PSK_SRC)/include" $(LDFLAGS) -o "$@" "$<" build/libpsk.a $(LDLIBS)
 
 build/olivia/oliviamodem.o: $(OLIVIA_SRC)/src/oliviamodem.cpp | fetch
 	@mkdir -p "$(@D)"
@@ -50,18 +69,19 @@ build/tests/contestia-fixture: tests/contestia_fixture.cpp | fetch
 	@mkdir -p "$(@D)"
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -I"$(OLIVIA_SRC)/include" $(LDFLAGS) -o "$@" "$<" $(LDLIBS)
 
-test: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia build/tests/contestia-fixture
-		./rrmodem-olivia 8 500 4</dev/null >/dev/null
+test: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk build/tests/contestia-fixture
+		./rrmodem-olivia 8 500 4</dev/null </dev/null >/dev/null
+	./rrmodem-psk BPSK31 1500 4</dev/null </dev/null >/dev/null
 	python3 tests/domino_worker.py ./rrmodem-domino
 	python3 tests/throb_worker.py ./rrmodem-throb
 	python3 tests/contestia_worker.py ./rrmodem-contestia ./build/tests/contestia-fixture
 
 install: all
 	install -d "$(DESTDIR)$(MODEMDIR)"
-	install -m 0755 rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia "$(DESTDIR)$(MODEMDIR)/"
+	install -m 0755 rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk "$(DESTDIR)$(MODEMDIR)/"
 
 clean:
-	rm -rf build rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia
+	rm -rf build rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk
 
 # rrpk expects make deb and a .changes manifest in the source parent.
 deb:
