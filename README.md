@@ -11,7 +11,7 @@ executables are installed, the existing launcher discovers them under
 | Executable | Modes | Current capability |
 | --- | --- | --- |
 | `rrmodem-domino` | DominoEX5/11/16/22, including reverse | RX only; native 16/44.1/48k FD4 |
-| `rrmodem-contestia` | Contestia 4–64 tones, 125–2000 Hz | RX only; 16k FD4 |
+| `rrmodem-contestia` | Contestia 4–64 tones, 125–2000 Hz | RX only; native 16/44.1/48k FD4, 8k bandlimited DSP |
 | `rrmodem-throb` | Throb1/2/4 and ThrobX1/2/4, including reverse | **Experimental RX only**, native 16/44.1/48k FD4 |
 | `rrmodem-olivia` | Olivia (4–64 tones, 125–2000 Hz) | RX and existing experimental TX; only with explicit host TX/PTT authorization |
 | `rrmodem-psk` | BPSK31/63/125, QPSK31/63/125 | RX and separately gated open-protocol TX |
@@ -21,6 +21,10 @@ The receiver workers publish bounded newline-delimited `domino.decode`,
 mono signed 16-bit little-endian PCM. Only the open-protocol PSK and Olivia workers offer FD5 TX samples. **Nothing in this
 package may directly key a rig or operate a transmit audio device.**
 Core TX/permission/band-plan safety policy remains authoritative.
+
+Contestia accepts the genuine audio capture clock as its third argument:
+`rrmodem-contestia 8 250 48000`. Its native-rate receive adapter
+filters before conversion to the upstream 8k DSP clock; FD5 remains absent.
 
 Throb and ThrobX currently have deterministic two-tone detection,
 mode tables, 1/2/4 baud timing and forward/reverse support. AFC, timing
