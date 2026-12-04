@@ -84,13 +84,18 @@ rrmodem-domino: domino/rrmodem-domino.c domino/domino-varicode.h
 rrmodem-contestia: contestia/rrmodem-contestia.cpp common/rx-rate.h | fetch
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -I"$(OLIVIA_SRC)/include" $(LDFLAGS) -o "$@" "$<" $(LDLIBS)
 
+build/tests/pcm-rate: tests/pcm_rate.c common/rx-rate.h
+	@mkdir -p "$(@D)"
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 $(LDFLAGS) -o "$@" "$<" $(LDLIBS)
+
 build/tests/contestia-fixture: tests/contestia_fixture.cpp | fetch
 	@mkdir -p "$(@D)"
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -I"$(OLIVIA_SRC)/include" $(LDFLAGS) -o "$@" "$<" $(LDLIBS)
 
-test: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk build/tests/contestia-fixture
+test: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk build/tests/contestia-fixture build/tests/pcm-rate
 		./rrmodem-olivia 8 500 4</dev/null </dev/null >/dev/null
 	./rrmodem-psk BPSK31 1500 4</dev/null </dev/null >/dev/null
+	./build/tests/pcm-rate
 	python3 tests/psk_worker.py ./rrmodem-psk
 	python3 tests/domino_worker.py ./rrmodem-domino
 	python3 tests/throb_worker.py ./rrmodem-throb
