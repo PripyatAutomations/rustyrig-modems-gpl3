@@ -10,6 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: PripyatAutomations/rustyrig-testdata
+          path: rustyrig-testdata
+      - name: Validate optional receive fixture source
+        run: test -f rustyrig-testdata/tools/generate-modem-testdata.py
       - name: Build standalone GPLv3 decoders
         run: make -j2 all
       - name: Independent synthetic audio checks
