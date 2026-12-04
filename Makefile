@@ -20,7 +20,7 @@ PSK_SOURCE_FILES := $(addprefix $(PSK_SRC)/src/,$(addsuffix .c,$(PSK_NAMES)))
 PARALLEL ?= $(shell nproc 2>/dev/null || echo 1)
 
 .PHONY: all fetch test install clean deb
-all: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk rrmodem-ifkp rrmodem-fsq rrmodem-rsid
+all: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk rrmodem-ifkp rrmodem-fsq rrmodem-rsid rrmodem-pi4
 
 # External dependency is GPL-3+ licensed Jalocha/Olivia source; never vendor
 # it into the GPLv2 application, and never overwrite an existing checkout.
@@ -75,6 +75,13 @@ build/liboliviamodem.a: build/olivia/oliviamodem.o
 rrmodem-olivia: olivia/rrmodem-olivia.cpp common/pcm-input.h build/liboliviamodem.a
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -pthread -I"$(OLIVIA_SRC)/include" $(LDFLAGS) -o "$@" "$<" build/liboliviamodem.a $(LDLIBS)
 
+rrmodem-pi4: pi4/rrmodem-pi4.c pi4/pi4-symbols.h common/rx-rate.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 $(LDFLAGS) -o "$@" "$<" $(LDLIBS)
+
+build/tests/pi4-symbols: tests/pi4_symbols.c pi4/pi4-symbols.h
+	@mkdir -p build/tests
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Wall -Wextra -Werror -o "$@" "$<"
+
 rrmodem-rsid: rsid/rrmodem-rsid.c rsid/rsid-catalog.h common/rx-rate.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 $(LDFLAGS) -o "$@" "$<" $(LDLIBS)
 
@@ -101,7 +108,7 @@ build/tests/contestia-fixture: tests/contestia_fixture.cpp | fetch
 	@mkdir -p "$(@D)"
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -I"$(OLIVIA_SRC)/include" $(LDFLAGS) -o "$@" "$<" $(LDLIBS)
 
-test: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk rrmodem-ifkp rrmodem-fsq build/tests/contestia-fixture build/tests/pcm-rate
+test: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk rrmodem-ifkp rrmodem-fsq rrmodem-rsid rrmodem-pi4 build/tests/contestia-fixture build/tests/pcm-rate build/tests/pi4-symbols
 		./rrmodem-olivia 8 500 4</dev/null </dev/null >/dev/null
 	./rrmodem-psk BPSK31 1500 4</dev/null </dev/null >/dev/null
 	./build/tests/pcm-rate
@@ -110,15 +117,17 @@ test: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk 
 	python3 tests/throb_worker.py ./rrmodem-throb
 	python3 tests/ifkplus_worker.py ./rrmodem-ifkp ./rrmodem-fsq
 	python3 tests/rsid_worker.py ./rrmodem-rsid
+	./build/tests/pi4-symbols
+	python3 tests/pi4_worker.py ./rrmodem-pi4
 	python3 tests/contestia_worker.py ./rrmodem-contestia ./build/tests/contestia-fixture
 
 install: all
 	install -d "$(DESTDIR)$(MODEMDIR)"
-	install -m 0755 rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk rrmodem-ifkp rrmodem-fsq "$(DESTDIR)$(MODEMDIR)/"
+	install -m 0755 rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk rrmodem-ifkp rrmodem-fsq rrmodem-rsid rrmodem-pi4 "$(DESTDIR)$(MODEMDIR)/"
 	install -Dm644 packaging/workers.json "$(DESTDIR)$(PREFIX)/share/rustyrig/modems/gpl3-workers.json"
 
 clean:
-	rm -rf build rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk rrmodem-ifkp rrmodem-fsq
+	rm -rf build rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk rrmodem-ifkp rrmodem-fsq rrmodem-rsid rrmodem-pi4
 
 # rrpk expects make deb and a .changes manifest in the source parent.
 deb:
