@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /* Contestia RX-only worker via the already packaged Jalocha DSP dependency.
  * Same lib/license boundary as rrmodem-olivia, but NO fd5, TX command or PTT.
- * FD4 is 16 kHz S16LE mono; stdout is bounded JSON per text line.
+ * FD4 is 16/44.1/48 kHz S16LE mono with anti-aliasing resampling;
+ * stdout is bounded JSON per text line.
  */
 #define _POSIX_C_SOURCE 200809L
 #include <jalocha/pj_mfsk.h>
+#include "../common/rx-rate.h"
 #include <algorithm>
 #include <cerrno>
 #include <cmath>
@@ -55,13 +57,15 @@ static void emit(const std::string &text,unsigned tones,unsigned bandwidth,
    (void)wrote;
 }
 int main(int argc,char **argv) {
-   unsigned tones=8,bandwidth=250;
-   if(argc>3 || (argc>1&&!parse(argv[1],&tones)) ||
+   unsigned tones=8,bandwidth=250,rate=16000;
+   if(argc>4 || (argc>1&&!parse(argv[1],&tones)) ||
       (argc>2&&!parse(argv[2],&bandwidth)) ||
+      (argc>3&&!parse(argv[3],&rate)) ||
+      (rate!=16000 && rate!=44100 && rate!=48000) ||
       (tones!=4 && tones!=8 && tones!=16 && tones!=32 && tones!=64) ||
       (bandwidth!=125 && bandwidth!=250 && bandwidth!=500 &&
        bandwidth!=1000 && bandwidth!=2000)) {
-      fprintf(stderr,"Usage: rrmodem-contestia [tones=8] [bandwidth=250] (RX only)\n");
+      fprintf(stderr,"Usage: rrmodem-contestia [tones=8] [bandwidth=250] [16000|44100|48000] (RX only)\n");
       return 2;
    }
    MFSK_Receiver<double> receiver;
@@ -86,8 +90,9 @@ int main(int argc,char **argv) {
    int flags=fcntl(STDOUT_FILENO,F_GETFL);
    if(flags>=0)(void)fcntl(STDOUT_FILENO,F_SETFL,flags|O_NONBLOCK);
    unsigned char incoming[4096],pending=0;
-   bool odd=false,paired=false;
-   int16_t previous=0;
+   bool odd=false;
+   rr_rx_rate_t resampler;
+   if(!rr_rx_rate_config(&resampler,rate))return 2;
    double samples[2048];
    std::string line;
    size_t samples_seen=0,chars_seen=0;
@@ -107,15 +112,9 @@ int main(int argc,char **argv) {
                 static_cast<uint16_t>(incoming[i])<<8);
             odd=false;
             samples_seen++;
-            if(!paired) {
-               previous=v;paired=true;
-               continue;
-            }
-            paired=false;
-            /* Match the existing Olivia 16k -> 8k two-frame mixer.
-             * The Jalocha reference DSP expects its input clock at 8k.
-             * Do not apply its RateConverter twice at 16k. */
-            samples[used++]=(static_cast<double>(previous)+v)/65536.;
+            double converted=0.;
+            if(!rr_rx_rate_push(&resampler,v,&converted))continue;
+            samples[used++]=converted;
             if(used==2048) {
                if(receiver.Process(samples,used)<0)return 1;
                used=0;
