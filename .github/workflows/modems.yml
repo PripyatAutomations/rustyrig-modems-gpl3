@@ -1,0 +1,26 @@
+name: GPLv3 isolated modem RX tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  native-modems:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build standalone GPLv3 decoders
+        run: make -j2 all
+      - name: Independent synthetic audio checks
+        run: make test
+      - name: Deny TX/FD5 to receive-only workers
+        run: |
+          ! grep -nE '(^|[^0-9])((send|write)[(][ ]*5[ ,]|RR_MODEM_FD_PCM_TX|PTT_ON|TX_AUDIO)' \
+            domino/rrmodem-domino.c contestia/rrmodem-contestia.cpp throb/rrmodem-throb.c
+      - name: Debian packaging metadata
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq debhelper
+          dpkg-checkbuilddeps
+          dpkg-buildpackage -b -us -uc
