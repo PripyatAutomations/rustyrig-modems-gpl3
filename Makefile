@@ -36,6 +36,13 @@ fetch:
 	  $(GIT) clone --depth=1 https://github.com/jfrancis42/olivia-modem.git "$(OLIVIA_SRC)"; \
 	fi
 
+# Resolve source prerequisites after the serialized fetch recipe.
+# GNU Make otherwise errors before evaluating order-only fetch targets.
+$(PSK_SRC)/src/%.c: | fetch
+	@test -f "$@" || { echo "Missing libpsk source: $@" >&2; exit 1; }
+$(OLIVIA_SRC)/src/oliviamodem.cpp: | fetch
+	@test -f "$@" || { echo "Missing Olivia source: $@" >&2; exit 1; }
+
 build/psk/%.o: $(PSK_SRC)/src/%.c | fetch
 	@mkdir -p "$(@D)"
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -I"$(PSK_SRC)/include" -I"$(PSK_SRC)/src" -c -o "$@" "$<"
