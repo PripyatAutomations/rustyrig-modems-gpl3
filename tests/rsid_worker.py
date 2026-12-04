@@ -48,6 +48,7 @@ def decode(data,rate):
     rd,wr=os.pipe()
     def bind_fd4():
         if rd!=4:os.dup2(rd,4)
+        os.set_inheritable(4,True)
     process=subprocess.Popen([WORKER,"1500",str(rate)],
         stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
         close_fds=False,preexec_fn=bind_fd4)
