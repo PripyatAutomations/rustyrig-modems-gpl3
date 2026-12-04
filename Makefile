@@ -12,7 +12,11 @@ PREFIX ?= /usr
 MODEMDIR ?= $(PREFIX)/libexec/rustyrig/modems
 OLIVIA_SRC ?= ext/olivia-modem
 PSK_SRC ?= ext/libpsk
-PSK_OBJECTS := $(addprefix build/psk/,$(addsuffix .o,varicode fir costas timing viterbi tx rx))
+PSK_NAMES := varicode fir costas timing viterbi tx rx
+PSK_OBJECTS := $(addprefix build/psk/,$(addsuffix .o,$(PSK_NAMES)))
+PSK_SOURCE_FILES := $(addprefix $(PSK_SRC)/src/,$(addsuffix .c,$(PSK_NAMES)))
+# Never let GNU Make delete cloned upstream source files as intermediates.
+.SECONDARY: $(PSK_SOURCE_FILES) $(OLIVIA_SRC)/src/oliviamodem.cpp
 PARALLEL ?= $(shell nproc 2>/dev/null || echo 1)
 
 .PHONY: all fetch test install clean deb
@@ -21,13 +25,21 @@ all: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk
 # External dependency is GPL-3+ licensed Jalocha/Olivia source; never vendor
 # it into the GPLv2 application, and never overwrite an existing checkout.
 fetch:
-	@if test ! -f "$(PSK_SRC)/src/rx.c"; then \
+	@if test ! -d "$(PSK_SRC)/.git"; then \
 	  if test -e "$(PSK_SRC)"; then \
-	    echo "Incomplete PSK source: $(PSK_SRC)" >&2; exit 1; \
+	    echo "Existing non-Git PSK directory: $(PSK_SRC)" >&2; exit 1; \
 	  fi; \
 	  mkdir -p "$(dir $(PSK_SRC))"; \
 	  $(GIT) clone --depth=1 https://github.com/jfrancis42/libpsk.git "$(PSK_SRC)"; \
-	fi
+	fi; \
+	for file in $(PSK_NAMES); do \
+	  if test ! -f "$(PSK_SRC)/src/$file.c"; then \
+	    if $(GIT) -C "$(PSK_SRC)" ls-files --error-unmatch "src/$file.c" >/dev/null 2>&1; then \
+	      $(GIT) -C "$(PSK_SRC)" restore --source=HEAD --worktree -- "src/$file.c"; \
+	    fi; \
+	    test -f "$(PSK_SRC)/src/$file.c" || exit 1; \
+	  fi; \
+	done
 	@if test ! -f "$(OLIVIA_SRC)/src/oliviamodem.cpp"; then \
 	  if test -e "$(OLIVIA_SRC)"; then \
 	    echo "Incomplete source: $(OLIVIA_SRC)" >&2; exit 1; \
