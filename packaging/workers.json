@@ -60,7 +60,9 @@
         "Contestia 4-64 tones x 125-2000 Hz"
       ],
       "rx_rates_hz": [
-        16000
+        16000,
+        44100,
+        48000
       ],
       "tx_pcm": false,
       "ptt": false
