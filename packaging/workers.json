@@ -87,6 +87,44 @@
       "tx_pcm": false,
       "ptt": false,
       "experimental": true
+    },
+    {
+      "engine": "ifkp",
+      "executable": "rrmodem-ifkp",
+      "modes": [
+        "IFKP05",
+        "IFKP1",
+        "IFKP2"
+      ],
+      "rx_rates_hz": [
+        16000,
+        44100,
+        48000
+      ],
+      "tx_pcm": false,
+      "ptt": false,
+      "experimental": true,
+      "notes": "Plain text receive only; AFC, clock recovery and on-air fldigi interoperability pending"
+    },
+    {
+      "engine": "fsq",
+      "executable": "rrmodem-fsq",
+      "modes": [
+        "FSQ15",
+        "FSQ2",
+        "FSQ3",
+        "FSQ45",
+        "FSQ6"
+      ],
+      "rx_rates_hz": [
+        16000,
+        44100,
+        48000
+      ],
+      "tx_pcm": false,
+      "ptt": false,
+      "experimental": true,
+      "notes": "Plain text receive only; AFC, clock recovery and on-air fldigi interoperability pending"
     }
   ]
 }
