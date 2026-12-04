@@ -72,6 +72,7 @@ build/tests/contestia-fixture: tests/contestia_fixture.cpp | fetch
 test: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk build/tests/contestia-fixture
 		./rrmodem-olivia 8 500 4</dev/null </dev/null >/dev/null
 	./rrmodem-psk BPSK31 1500 4</dev/null </dev/null >/dev/null
+	python3 tests/psk_worker.py ./rrmodem-psk
 	python3 tests/domino_worker.py ./rrmodem-domino
 	python3 tests/throb_worker.py ./rrmodem-throb
 	python3 tests/contestia_worker.py ./rrmodem-contestia ./build/tests/contestia-fixture
