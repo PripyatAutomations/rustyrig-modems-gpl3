@@ -79,5 +79,15 @@ for mode,rate,reverse in (
     text=decode(keyed_audio(MESSAGE,mode,rate,reverse),
                 mode+("R" if reverse else ""),rate)
     assert MESSAGE in text,(mode,rate,reverse,repr(text))
+# Two separate bursts can start at unrelated input sample phases.
+# A receiver must not keep using the first burst's symbol boundary after
+# multiple seconds of silence. The second burst starts with new onset.
+rate=16000
+one=keyed_audio("CQ TEST", "THROB2", rate)
+two=keyed_audio("CQ TEST", "THROB2", rate)
+burst=one+bytes(rate*2*5)+two
+both=decode(burst,"THROB2",rate)
+assert both.count("CQ TEST")>=2,repr(both)
+
 assert not decode(bytes(32000),"THROB2",16000)
 print("PASS: THROB1/2/4 and THROBX1/2/4, reverse, dual tone PCM 16/44.1/48k")
