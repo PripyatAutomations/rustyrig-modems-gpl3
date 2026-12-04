@@ -52,6 +52,7 @@ def run(worker,mode,rate,pcm):
     reading,writing=os.pipe()
     def fd4():
         if reading!=4:os.dup2(reading,4)
+        os.set_inheritable(4,True)
     process=subprocess.Popen([worker,mode,"1500",str(rate)],
         stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,close_fds=False,preexec_fn=fd4)
