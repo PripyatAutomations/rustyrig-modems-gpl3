@@ -20,7 +20,7 @@ PSK_SOURCE_FILES := $(addprefix $(PSK_SRC)/src/,$(addsuffix .c,$(PSK_NAMES)))
 PARALLEL ?= $(shell nproc 2>/dev/null || echo 1)
 
 .PHONY: all fetch test install clean deb
-all: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk rrmodem-ifkp rrmodem-fsq
+all: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk rrmodem-ifkp rrmodem-fsq rrmodem-rsid
 
 # External dependency is GPL-3+ licensed Jalocha/Olivia source; never vendor
 # it into the GPLv2 application, and never overwrite an existing checkout.
@@ -75,6 +75,9 @@ build/liboliviamodem.a: build/olivia/oliviamodem.o
 rrmodem-olivia: olivia/rrmodem-olivia.cpp common/pcm-input.h build/liboliviamodem.a
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -pthread -I"$(OLIVIA_SRC)/include" $(LDFLAGS) -o "$@" "$<" build/liboliviamodem.a $(LDLIBS)
 
+rrmodem-rsid: rsid/rrmodem-rsid.c rsid/rsid-catalog.h common/rx-rate.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 $(LDFLAGS) -o "$@" "$<" $(LDLIBS)
+
 rrmodem-ifkp: ifkplus/rrmodem-ifkplus.c ifkplus/ifkplus-varicode.h common/rx-rate.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 $(LDFLAGS) -o "$@" "$<" $(LDLIBS)
 
@@ -106,6 +109,7 @@ test: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk 
 	python3 tests/domino_worker.py ./rrmodem-domino
 	python3 tests/throb_worker.py ./rrmodem-throb
 	python3 tests/ifkplus_worker.py ./rrmodem-ifkp ./rrmodem-fsq
+	python3 tests/rsid_worker.py ./rrmodem-rsid
 	python3 tests/contestia_worker.py ./rrmodem-contestia ./build/tests/contestia-fixture
 
 install: all
