@@ -169,7 +169,18 @@ static void locked_sample(throb_t *t,int16_t pcm) {
          decode_pair(t,first,other);
          t->quiet=0;
       }else if(++t->quiet>=6) {
-         publish(t);t->quiet=0;
+         /* The next burst need not share this burst's symbol clock.
+          * Drop stale timing after sustained silence and reacquire at
+          * the next energy onset, without carrying shift/space state.
+          */
+         publish(t);
+         t->quiet=0;
+         t->locked=false;
+         t->buffered=0;
+         t->shift=false;
+         t->last_decoded=0;
+         t->text[0]=0;
+         return;
       }
       t->boundary+=t->step;
    }
