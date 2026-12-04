@@ -33,11 +33,11 @@ fetch:
 	  $(GIT) clone --depth=1 https://github.com/jfrancis42/libpsk.git "$(PSK_SRC)"; \
 	fi; \
 	for file in $(PSK_NAMES); do \
-	  if test ! -f "$(PSK_SRC)/src/$file.c"; then \
-	    if $(GIT) -C "$(PSK_SRC)" ls-files --error-unmatch "src/$file.c" >/dev/null 2>&1; then \
-	      $(GIT) -C "$(PSK_SRC)" restore --source=HEAD --worktree -- "src/$file.c"; \
+	  if test ! -f "$(PSK_SRC)/src/$$file.c"; then \
+	    if $(GIT) -C "$(PSK_SRC)" ls-files --error-unmatch "src/$$file.c" >/dev/null 2>&1; then \
+	      $(GIT) -C "$(PSK_SRC)" restore --source=HEAD --worktree -- "src/$$file.c"; \
 	    fi; \
-	    test -f "$(PSK_SRC)/src/$file.c" || exit 1; \
+	    test -f "$(PSK_SRC)/src/$$file.c" || exit 1; \
 	  fi; \
 	done
 	@if test ! -f "$(OLIVIA_SRC)/src/oliviamodem.cpp"; then \
