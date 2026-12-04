@@ -17,6 +17,7 @@ executables are installed, the existing launcher discovers them under
 | `rrmodem-psk` | BPSK31/63/125, QPSK31/63/125 | RX and separately gated open-protocol TX |
 | `rrmodem-ifkp` | IFKP0.5/1/2 | Experimental text RX only, native 16/44.1/48k FD4 |
 | `rrmodem-fsq` | FSQ1.5/2/3/4.5/6 | Experimental text RX only, native 16/44.1/48k FD4 |
+| `rrmodem-rsid` | 145 primary + 57 extended RSID mode identifiers | Experimental mode-identification RX only, native 16/44.1/48k FD4 |
 
 The receiver workers publish bounded newline-delimited `domino.decode`,
 `contestia.decode` and `throb.decode` JSON records to FD1. FD4 is
@@ -35,6 +36,17 @@ Their mode arguments are `IFKP05`, `IFKP1`, `IFKP2` and `FSQ15`,
 **IFKP picture reception, FSQ directed-message parsing, symbol clock recovery,
 AFC, and real-world interoperability remain unverified.** They have no FD5
 or rig PTT logic, and must not be advertised as TX capable.
+
+RSID receives 15-symbol, 16-tone Reed–Solomon identifier bursts ahead of
+many fldigi transmissions, identifying mode labels without decoding the
+mode's payload. The GPLv3 codebook covers **202 primary and extended
+identifiers**. The worker emits bounded `rsid.detect` events containing
+`mode`, `rsid`, `center_hz`, `extended`, `symbol_errors` and a score.
+It does **not** switch RustyRig modes automatically, transmit an RSID,
+or imply that every identified mode has an installed decoder.
+The first receiver is tuned to an explicit center and accepts roughly
+±a symbol-bin tuning tolerance, rather than scanning an entire waterfall;
+wideband detection and live-RF robustness are future work.
 
 Throb and ThrobX currently have deterministic two-tone detection,
 mode tables, 1/2/4 baud timing and forward/reverse support. AFC, timing
@@ -78,6 +90,7 @@ network fetches during distribution builds.
   implementation (W1HKJ contributors), with attribution in the worker.
 * Contestia uses Jalocha's GPLv3 DSP algorithm through the external
   `olivia-modem` source dependency.
+* RSID labels and GF(16) receive encoding follow fldigi GPLv3-or-later `src/rsid/rsid.cxx` and `src/rsid/rsid_defs.cxx`, W1HKJ/M0GLD/VK2ETA contributors.
 * IFKP and FSQ character mappings are adapted from fldigi's GPLv3-or-later `ifkp_varicode.cxx` and `fsq_varicode.cxx` (Dave Freese W1HKJ, Murray Greenman ZL1BPU).
 * Olivia uses `jfrancis42/olivia-modem`, marked GPL-3-or-later.
 * PSK uses `jfrancis42/libpsk`. Its README has conflicting license statements (MIT in the introduction and source comments, GPL-3.0 in the license section). Until an authoritative clarification is obtained, this standalone worker treats it conservatively as GPLv3.
