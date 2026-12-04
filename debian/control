@@ -1,0 +1,21 @@
+Source: rustyrig-modems-gpl3
+Section: hamradio
+Priority: optional
+Maintainer: Pripyat Automations <dangerousdevices@istabpeople.com>
+Build-Depends: debhelper-compat (= 13), make, g++, gcc, python3
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/PripyatAutomations/rustyrig-modems-gpl3
+Vcs-Git: https://github.com/PripyatAutomations/rustyrig-modems-gpl3.git
+Vcs-Browser: https://github.com/PripyatAutomations/rustyrig-modems-gpl3
+
+Package: rustyrig-modems-gpl3
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Recommends: rustyrig-modems
+Description: Optional GPLv3 software-radio receiver workers for RustyRig
+ Independently licensed receive-only decoder subprocesses for DominoEX
+ and Contestia digital-radio modes. Workers use the same RustyRig
+ process/PCM API but do not link against the GPLv2 application.
+ Installs under /usr/libexec/rustyrig/modems and never opens PTT or
+ a transmit PCM channel.
