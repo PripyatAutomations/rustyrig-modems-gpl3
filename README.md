@@ -136,6 +136,7 @@ The `rrmodem-wspr` worker consumes 16 kHz mono S16LE from FD4, collects
 UTC-aligned 120-second slots, resamples to 12 kHz and invokes the standalone
 GPLv3 `wsprd` command on a private temporary WAV. The expensive decoder runs
 in a separate process; it never holds up the client audio delivery thread.
+The worker also accepts `OFFSET_MS +/-N` on its stdin control channel, using RustyRig's session-only digimode UTC correction without changing the OS clock.
 Successful hits are emitted as JSON (`wspr.decode`) containing `slot`,
 `snr`, `dt`, `audio_hz`, `drift`, and `text`. The audio frequency is
 relative to the receiver dial, normally around 1500 Hz; it is not a dial MHz.
