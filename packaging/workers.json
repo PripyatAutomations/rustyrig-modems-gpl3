@@ -144,6 +144,16 @@
       "notes": "Receive-only fldigi RSID burst identification, fixed audio-center acquisition. No automated mode switching, no AFC or RF validation."
     },
     {
+      "engine": "wspr",
+      "executable": "rrmodem-wspr",
+      "modes": ["WSPR-2"],
+      "rx_rates_hz": [16000],
+      "tx_pcm": false,
+      "ptt": false,
+      "experimental": true,
+      "notes": "RX-only two-minute UTC windows; wsprd must be installed separately. FD4 16 kHz PCM, FD1 JSON. No TX."
+    },
+    {
       "engine": "pi4",
       "executable": "rrmodem-pi4",
       "modes": [
