@@ -25,8 +25,30 @@
 #define SLOT_SEC 120
 #define SAMPLES (RX_HZ*SLOT_SEC)
 #define TAPS 33
+static int64_t offset_ms;
+static char cmd[80];
+static size_t cmd_len;
 static volatile sig_atomic_t interrupted;
 static void stop_signal(int sig) { (void)sig; interrupted=1; }
+static void command_line(const char *line) {
+    if(strncmp(line,"OFFSET_MS ",10))return;
+    char *end=NULL;
+    errno=0;
+    long value=strtol(line+10,&end,10);
+    if(errno||end==line+10||*end||value< -30000||value>30000) {
+        fprintf(stderr,"WSPR: invalid OFFSET_MS (expected -30000..30000)\n");
+        return;
+    }
+    offset_ms=value;
+}
+static void command_bytes(const char *buf,size_t size) {
+    for(size_t i=0;i<size;i++) {
+        if(buf[i]=='\n'||buf[i]=='\r') {
+            cmd[cmd_len]=0;command_line(cmd);cmd_len=0;
+        } else if(cmd_len<sizeof(cmd)-1)cmd[cmd_len++]=buf[i];
+        else cmd_len=0;
+    }
+}
 static void le16(FILE *f,unsigned x) {fputc(x&255,f);fputc((x>>8)&255,f);}
 static void le32(FILE *f,unsigned x) {le16(f,x&65535);le16(f,x>>16);}
 
@@ -180,15 +202,22 @@ int main(int argc,char **argv) {
     if(argc!=1){fprintf(stderr,"Usage: rrmodem-wspr [--wav 12k-mono.wav]\n");return 2;}
     signal(SIGTERM,stop_signal);
     signal(SIGINT,stop_signal);
+    const char *env=getenv("RR_DIGIMODE_OFFSET_MS");
+    if(env&&*env) {
+        char init[80];
+        snprintf(init,sizeof(init),"OFFSET_MS %s",env);
+        command_line(init);
+    }
     int16_t *samples=calloc(SAMPLES,sizeof(*samples));
     if(!samples)return 1;
     size_t used=0;
     int pending=-1;
     time_t slot=-1;
     pid_t worker=-1;
-    struct pollfd fd={.fd=RX_FD,.events=POLLIN};
+    struct pollfd fds[2]={{.fd=RX_FD,.events=POLLIN},
+                          {.fd=STDIN_FILENO,.events=POLLIN}};
     while(!interrupted) {
-        int ready=poll(&fd,1,250);
+        int ready=poll(fds,2,250);
         if(ready<0){if(errno==EINTR)continue;break;}
         if(worker>0) {
             int status=0;
@@ -196,14 +225,23 @@ int main(int argc,char **argv) {
             if(done==worker||done<0)worker=-1;
         }
         if(!ready)continue;
-        if(fd.revents&(POLLHUP|POLLERR|POLLNVAL))break;
-        if(!(fd.revents&POLLIN))continue;
+        if(fds[1].revents&POLLIN) {
+            char input[128];
+            ssize_t read_bytes=read(STDIN_FILENO,input,sizeof(input));
+            if(read_bytes>0)command_bytes(input,(size_t)read_bytes);
+        }
+        if(fds[0].revents&(POLLHUP|POLLERR|POLLNVAL))break;
+        if(!(fds[0].revents&POLLIN))continue;
         unsigned char bytes[4096];
         ssize_t n=read(RX_FD,bytes,sizeof(bytes));
         if(n<=0)break;
         struct timespec now;
         clock_gettime(CLOCK_REALTIME,&now);
-        time_t bucket=now.tv_sec/SLOT_SEC*SLOT_SEC;
+        int64_t corrected=(int64_t)now.tv_sec*1000+now.tv_nsec/1000000+offset_ms;
+        int64_t period=SLOT_SEC*1000LL;
+        int64_t buckets=corrected/period;
+        if(corrected<0&&corrected%period)--buckets;
+        time_t bucket=(time_t)(buckets*SLOT_SEC);
         if(bucket!=slot) {
             if(slot>=0&&used)launch_slot(samples,used,slot,&worker);
             slot=bucket;
