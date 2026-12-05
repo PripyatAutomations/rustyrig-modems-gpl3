@@ -12,7 +12,7 @@ Vcs-Browser: https://github.com/PripyatAutomations/rustyrig-modems-gpl3
 Package: rustyrig-modems-gpl3
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}
-Recommends: rustyrig-modems
+Recommends: rustyrig-modems, wsjtx
 Description: Optional GPLv3 software-radio receiver workers for RustyRig
  Independently licensed receiver subprocesses for DominoEX, Contestia
  and Throb/ThrobX, plus open-protocol PSK and Olivia RX/TX workers. Workers use the same RustyRig
