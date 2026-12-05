@@ -18,6 +18,7 @@ executables are installed, the existing launcher discovers them under
 | `rrmodem-ifkp` | IFKP0.5/1/2 | Experimental text RX only, native 16/44.1/48k FD4 |
 | `rrmodem-fsq` | FSQ1.5/2/3/4.5/6 | Experimental text RX only, native 16/44.1/48k FD4 |
 | `rrmodem-rsid` | 145 primary + 57 extended RSID mode identifiers | Experimental mode-identification RX only, native 16/44.1/48k FD4 |
+| `rrmodem-wspr` | WSPR-2 | Experimental RX-only: 16 kHz FD4, two-minute UTC windows, downstream `wsprd` executable; no FD5/PTT |
 | `rrmodem-pi4` | PI4 4-FSK/6 baud, 146 symbols, known beacon call | Experimental **known-call matched** RX only; native 16/44.1/48 kHz FD4 |
 
 The receiver workers publish bounded newline-delimited `domino.decode`,
@@ -128,3 +129,29 @@ requires independently verified open licensing and protocol access,
 amateur-band regulatory review, and explicit capability/permissions
 enforced in the GPLv2 application. Synthesized test waveforms are not
 permission to transmit.
+
+## WSPR receive-only worker
+
+The `rrmodem-wspr` worker consumes 16 kHz mono S16LE from FD4, collects
+UTC-aligned 120-second slots, resamples to 12 kHz and invokes the standalone
+GPLv3 `wsprd` command on a private temporary WAV. The expensive decoder runs
+in a separate process; it never holds up the client audio delivery thread.
+Successful hits are emitted as JSON (`wspr.decode`) containing `slot`,
+`snr`, `dt`, `audio_hz`, `drift`, and `text`. The audio frequency is
+relative to the receiver dial, normally around 1500 Hz; it is not a dial MHz.
+
+Runtime dependency: install `wsprd` (provided by the WSJT-X package on
+Debian-family systems; `sudo apt install wsjtx`). The worker itself builds
+without the WSJT-X source tree. The Debian package recommends `wsjtx`.
+No RF transmit components or rig control are implemented.
+
+Run `make test-wspr` for a deterministic JSON integration test with a mock
+`wsprd` executable; it does not prove weak-signal decoding sensitivity.
+For actual decoder validation, run `rrmodem-wspr --wav YYMMDD_HHMM.wav`
+with a known-good 12 kHz mono 16-bit WSPR WAV (under a receiver-only setup).
+
+Limitations: the first and any discontinuous UTC slot are not guaranteed to
+have enough PCM for decoding, and the PCM read path currently uses wall-clock
+slot boundaries rather than per-frame source timestamps. Near-live recordings
+and the two-minute buffer need further tests with dropped packets, receiver
+clock drift and weak signals. For now TX remains explicitly disabled.
