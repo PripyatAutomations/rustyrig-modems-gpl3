@@ -21,38 +21,47 @@ typedef struct {
    bool paired;
    int16_t previous;
 } rr_rx_rate_t;
-static inline bool rr_rx_rate_config(rr_rx_rate_t *r,unsigned input_rate){
-   if(!r || (input_rate!=16000 && input_rate!=44100 && input_rate!=48000))return false;
-   *r=(rr_rx_rate_t){0};
-   r->input_rate=input_rate;
-   r->next_output=RR_RX_FIR_HALF;
+static inline bool rr_rx_rate_config(rr_rx_rate_t *r, unsigned input_rate) {
+   if (!r || (input_rate != 16000 && input_rate != 44100 && input_rate != 48000)) {
+      return false;
+   }
+   *r = (rr_rx_rate_t){0};
+   r->input_rate = input_rate;
+   r->next_output = RR_RX_FIR_HALF;
    return true;
 }
-static inline bool rr_rx_rate_push(rr_rx_rate_t *r,int16_t value,double *out){
-   if(r->input_rate==16000){
-      if(!r->paired){r->previous=value;r->paired=true;return false;}
-      *out=((double)r->previous+value)/65536.;
-      r->paired=false;
+static inline bool rr_rx_rate_push(rr_rx_rate_t *r, int16_t value, double *out) {
+   if (r->input_rate == 16000) {
+      if (!r->paired) {
+         r->previous = value;
+         r->paired = true;
+         return false;
+      }
+      *out = ((double)r->previous + value) / 65536.;
+      r->paired = false;
       return true;
    }
-   r->ring[r->received&(RR_RX_HISTORY-1)]=(double)value/32768.;
+   r->ring[r->received & (RR_RX_HISTORY - 1)] = (double)value / 32768.;
    r->received++;
-   if(r->next_output+RR_RX_FIR_HALF >= (double)r->received)return false;
-   const int64_t centre=(int64_t)floor(r->next_output);
-   const double fc=3500./r->input_rate;
-   double sum=0.,normalizer=0.;
-   for(int i=-RR_RX_FIR_HALF+1;i<=RR_RX_FIR_HALF;i++){
-      const int64_t k=centre+i;
-      const double x=r->next_output-k;
-      const double window=0.54+0.46*cos(RR_RX_PI*x/RR_RX_FIR_HALF);
-      const double sinc=fabs(x)<1e-10?2.*fc:sin(2.*RR_RX_PI*fc*x)/(RR_RX_PI*x);
-      const double weight=window*sinc;
-      normalizer+=weight;
-      if(k>=0 && (uint64_t)k<r->received)
-         sum+=r->ring[(uint64_t)k&(RR_RX_HISTORY-1)]*weight;
+   if (r->next_output + RR_RX_FIR_HALF >= (double)r->received) {
+      return false;
    }
-   *out=normalizer!=0.?sum/normalizer:0.;
-   r->next_output+=(double)r->input_rate/8000.;
+   const int64_t centre = (int64_t)floor(r->next_output);
+   const double fc = 3500. / r->input_rate;
+   double sum = 0., normalizer = 0.;
+   for (int i = -RR_RX_FIR_HALF + 1; i <= RR_RX_FIR_HALF; i++) {
+      const int64_t k = centre + i;
+      const double x = r->next_output - k;
+      const double window = 0.54 + 0.46 * cos(RR_RX_PI * x / RR_RX_FIR_HALF);
+      const double sinc = fabs(x) < 1e-10 ? 2. * fc : sin(2. * RR_RX_PI * fc * x) / (RR_RX_PI * x);
+      const double weight = window * sinc;
+      normalizer += weight;
+      if (k >= 0 && (uint64_t)k < r->received) {
+         sum += r->ring[(uint64_t)k & (RR_RX_HISTORY - 1)] * weight;
+      }
+   }
+   *out = normalizer != 0. ? sum / normalizer : 0.;
+   r->next_output += (double)r->input_rate / 8000.;
    return true;
 }
 #endif
