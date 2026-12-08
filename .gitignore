@@ -2,3 +2,15 @@ debian/*.substvar
 debian/.debhelper/
 debian/debhelper-build-stamp
 debian/files
+build/*
+ext/*
+rrmodem-contestia
+rrmodem-domino
+rrmodem-fsq
+rrmodem-ifkp
+rrmodem-olivia
+rrmodem-pi4
+rrmodem-psk
+rrmodem-rsid
+rrmodem-throb
+rrmodem-wspr
