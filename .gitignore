@@ -1,2 +1,4 @@
-debian/.debhelp
 debian/*.substvar
+debian/.debhelper/
+debian/debhelper-build-stamp
+debian/files
