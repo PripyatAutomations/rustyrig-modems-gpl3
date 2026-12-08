@@ -139,3 +139,10 @@ clean:
 # rrpk expects make deb and a .changes manifest in the source parent.
 deb:
 	dpkg-buildpackage -b -us -uc
+	sh debian/clean-generated.sh
+
+.PHONY: distclean debclean
+distclean: clean debclean
+
+debclean:
+	sh debian/clean-generated.sh
