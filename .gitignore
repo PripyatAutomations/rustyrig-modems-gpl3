@@ -1,0 +1,15 @@
+# Generated Debian packaging state; source metadata remains tracked.
+/debian/rustyrig-modems-gpl3/
+/debian/*-dbgsym/
+/debian/tmp/
+/debian/.debhelper/
+/debian/debhelper-build-stamp
+/debian/files
+/debian/*.log
+/debian/*.debhelper
+/debian/*.substvars
+
+# Local build products and third-party source checkouts.
+/build/
+/ext/
+/rrmodem-*
