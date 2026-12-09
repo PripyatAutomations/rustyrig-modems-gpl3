@@ -14,3 +14,18 @@ rrmodem-psk
 rrmodem-rsid
 rrmodem-throb
 rrmodem-wspr
+
+# Generated Debian and build output (keep source packaging metadata tracked).
+/debian/*.log
+/debian/*.debhelper
+/debian/*.substvars
+/debian/tmp/
+/debian/*-dbgsym/
+*.deb
+*.udeb
+*.ddeb
+*.buildinfo
+*.changes
+/debian/rustyrig-modems-gpl3/
+__pycache__/
+*.py[cod]
