@@ -3,14 +3,6 @@
 # for disabled PSK/Olivia workers).
 GPL3_MODEMS := domino contestia throb olivia psk ifkp fsq rsid pi4 wspr
 RR_GPL3_WORKERS := $(foreach worker,$(GPL3_MODEMS),$(if $(filter pkg.rustyrig.gpl3.no-$(worker),$(DEB_BUILD_PROFILES)),,$(worker)))
-ifneq ($(filter pkg.rustyrig.gpl3.psk8,$(DEB_BUILD_PROFILES)),)
-RR_GPL3_WORKERS += psk8
-endif
-# The Node-backed, external GPLv3 MT63 modem is a strict positive opt-in.
-# Its npm library is not needed by normal package builds.
-ifneq ($(filter pkg.rustyrig.gpl3.mt63,$(DEB_BUILD_PROFILES)),)
-RR_GPL3_WORKERS += mt63
-endif
 export RR_GPL3_WORKERS
 
 %:
