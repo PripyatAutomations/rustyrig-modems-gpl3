@@ -23,6 +23,8 @@ with tempfile.TemporaryDirectory(prefix="rrmodem-node-test-") as name:
         "pskr": ROOT / "fldigi/rrmodem-fldigi.mjs",
         "psk8": ROOT / "fldigi/rrmodem-fldigi.mjs",
     }
+    shutil.copyfile(ROOT / "packaging/node-runtime.package.json",
+                    base / "package.json")
     for engine, source in wrappers.items():
         dest = base / f"rrmodem-{engine}"
         shutil.copyfile(source, dest)
