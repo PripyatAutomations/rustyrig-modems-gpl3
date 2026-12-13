@@ -20,7 +20,13 @@ PSK_SOURCE_FILES := $(addprefix $(PSK_SRC)/src/,$(addsuffix .c,$(PSK_NAMES)))
 PARALLEL ?= $(shell nproc 2>/dev/null || echo 1)
 
 .PHONY: all fetch test install clean deb
-all: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk rrmodem-ifkp rrmodem-fsq rrmodem-rsid rrmodem-pi4 rrmodem-wspr
+# Individual worker choices are an allowlist, not a TX permission switch.
+RR_GPL3_WORKERS ?= domino contestia throb olivia psk ifkp fsq rsid pi4 wspr
+RR_GPL3_VALID := domino contestia throb olivia psk ifkp fsq rsid pi4 wspr
+ifneq ($(strip $(filter-out $(RR_GPL3_VALID),$(RR_GPL3_WORKERS))),)
+$(error Unsupported GPL3 modem(s): $(filter-out $(RR_GPL3_VALID),$(RR_GPL3_WORKERS)))
+endif
+all: $(addprefix rrmodem-,$(RR_GPL3_WORKERS))
 
 # External dependency is GPL-3+ licensed Jalocha/Olivia source; never vendor
 # it into the GPLv2 application, and never overwrite an existing checkout.
@@ -130,7 +136,9 @@ test: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk 
 
 install: all
 	install -d "$(DESTDIR)$(MODEMDIR)"
-	install -m 0755 rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk rrmodem-ifkp rrmodem-fsq rrmodem-rsid rrmodem-pi4 rrmodem-wspr "$(DESTDIR)$(MODEMDIR)/"
+	@set -e; for worker in $(RR_GPL3_WORKERS); do \
+	  install -m 0755 "rrmodem-$worker" "$(DESTDIR)$(MODEMDIR)/"; \
+	done
 	install -Dm644 packaging/workers.json "$(DESTDIR)$(PREFIX)/share/rustyrig/modems/gpl3-workers.json"
 
 clean:
