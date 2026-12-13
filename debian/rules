@@ -1,7 +1,7 @@
 #!/usr/bin/make -f
 # Optional worker profiles provided by rrpk (no dependencies downloaded
 # for disabled PSK/Olivia workers).
-GPL3_MODEMS := domino contestia throb olivia psk ifkp fsq rsid pi4 wspr
+GPL3_MODEMS := domino contestia throb olivia psk ifkp fsq rsid pi4 wspr mt63
 RR_GPL3_WORKERS := $(foreach worker,$(GPL3_MODEMS),$(if $(filter pkg.rustyrig.gpl3.no-$(worker),$(DEB_BUILD_PROFILES)),,$(worker)))
 export RR_GPL3_WORKERS
 
