@@ -1,0 +1,25 @@
+name: GPLv3 fldigi WASM PSKR and 8PSK adapter
+on:
+  pull_request:
+    paths: ['fldigi/**', 'tests/fldigi_worker.py', '.github/workflows/fldigi-wasm-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fldigi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Obtain reviewed GPLv3 upstream only for adapter test
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/crashdemons-external/fldigi-web.git "$RUNNER_TEMP/fldigi-web"
+          git -C "$RUNNER_TEMP/fldigi-web" checkout --detach 739174ecb182874ba595bafcd7ed5e8b4842a39e
+      - name: Build optional worker launchers
+        run: |
+          make rrmodem-pskr rrmodem-8psk
+          node --check fldigi/rrmodem-fldigi.mjs
+      - name: Actual GPLv3 fldigi WASM mode startup and RX-only PCM
+        run: python3 tests/fldigi_worker.py "$RUNNER_TEMP/fldigi-web"
