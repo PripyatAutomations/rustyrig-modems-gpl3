@@ -8,14 +8,14 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 const worker = path.basename(process.argv[1] || '');
-const family = worker === 'rrmodem-pskr' ? 'pskr' : worker === 'rrmodem-8psk' ? '8psk' : '';
+const family = worker === 'rrmodem-pskr' ? 'pskr' : worker === 'rrmodem-psk8' ? 'psk8' : '';
 const modes = {
   pskr: ['PSK125R','PSK250R','PSK500R',
          'PSK63RC4','PSK63RC5','PSK63RC10','PSK63RC20','PSK63RC32',
          'PSK125RC4','PSK125RC5','PSK125RC10','PSK125RC12','PSK125RC16',
          'PSK250RC2','PSK250RC3','PSK250RC5','PSK250RC6','PSK250RC7',
          'PSK500RC2'],
-  '8psk': ['8PSK125','8PSK125F','8PSK125FL','8PSK250','8PSK250F','8PSK250FL',
+  psk8: ['8PSK125','8PSK125F','8PSK125FL','8PSK250','8PSK250F','8PSK250FL',
            '8PSK500','8PSK500F','8PSK1000','8PSK1000F','8PSK1200F']
 };
 const chosen = process.argv[2] || (family === 'pskr' ? 'PSK125R':'8PSK125');
@@ -25,7 +25,7 @@ if (!family || !modes[family].includes(chosen) ||
     !['16000','44100','48000'].includes(String(rate)) ||
     !Number.isInteger(center) || center<400 || center>3500 ||
     process.argv.length>5) {
-  console.error('usage: rrmodem-pskr|rrmodem-8psk <approved-mode> <rate> <center-hz>');
+  console.error('usage: rrmodem-pskr|rrmodem-psk8 <approved-mode> <rate> <center-hz>');
   process.exit(2);
 }
 const root=process.env.RR_FLDIGI_WEB_PATH || '/usr/share/rustyrig/fldigi-web';
