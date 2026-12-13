@@ -10,7 +10,7 @@ import sys
 directory=Path(sys.argv[1]).resolve()
 env=dict(os.environ,RR_FLDIGI_WEB_PATH=str(directory))
 root=Path.cwd()
-for family in ("pskr","8psk"):
+for family in ("pskr","psk8"):
     worker=root/("rrmodem-"+family)
     for mode in (("PSK125R","PSK500R") if family=="pskr" else
                  ("8PSK125","8PSK250F")):
