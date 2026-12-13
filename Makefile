@@ -137,7 +137,7 @@ test: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk 
 install: all
 	install -d "$(DESTDIR)$(MODEMDIR)"
 	@set -e; for worker in $(RR_GPL3_WORKERS); do \
-	  install -m 0755 "rrmodem-$worker" "$(DESTDIR)$(MODEMDIR)/"; \
+	  install -m 0755 "rrmodem-$$worker" "$(DESTDIR)$(MODEMDIR)/"; \
 	done
 	python3 packaging/select-workers.py packaging/workers.json "$(DESTDIR)$(PREFIX)/share/rustyrig/modems/gpl3-workers.json" $(RR_GPL3_WORKERS)
 
