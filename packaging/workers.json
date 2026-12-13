@@ -146,8 +146,12 @@
     {
       "engine": "wspr",
       "executable": "rrmodem-wspr",
-      "modes": ["WSPR-2"],
-      "rx_rates_hz": [16000],
+      "modes": [
+        "WSPR-2"
+      ],
+      "rx_rates_hz": [
+        16000
+      ],
       "tx_pcm": false,
       "ptt": false,
       "experimental": true,
@@ -169,6 +173,76 @@
       "ptt": false,
       "experimental": true,
       "notes": "Receive-only PI4 146-symbol known-beacon matched detector, 4-FSK 6baud, not generic unknown-call sequential decoding; no on-air validation yet"
+    },
+    {
+      "engine": "mt63",
+      "executable": "rrmodem-mt63",
+      "modes": [
+        "500S",
+        "500L",
+        "1000S",
+        "1000L",
+        "2000S",
+        "2000L"
+      ],
+      "rx_rates_hz": [
+        8000,
+        16000,
+        44100,
+        48000
+      ],
+      "tx_pcm": false,
+      "ptt": false,
+      "experimental": true,
+      "notes": "Optional GPLv3 @hamstudy/mt63 Node runtime, upstream WIP. Offline TX encoder only; no live FD5 and no PTT. Requires separate installed JS library."
+    },
+    {
+      "engine": "pskr",
+      "executable": "rrmodem-pskr",
+      "modes": [
+        "PSK125R",
+        "PSK250R",
+        "PSK500R",
+        "PSK63RC4/5/10/20/32",
+        "PSK125RC4/5/10/12/16",
+        "PSK250RC2/3/5/6/7",
+        "PSK500RC2"
+      ],
+      "rx_rates_hz": [
+        16000,
+        44100,
+        48000
+      ],
+      "tx_pcm": false,
+      "ptt": false,
+      "experimental": true,
+      "notes": "Original fldigi GPLv3 receiver via optional external fldigi-web WebAssembly runtime. Native encoder present upstream but live FD5/PTT not enabled."
+    },
+    {
+      "engine": "psk8",
+      "executable": "rrmodem-psk8",
+      "modes": [
+        "8PSK125",
+        "8PSK125F",
+        "8PSK125FL",
+        "8PSK250",
+        "8PSK250F",
+        "8PSK250FL",
+        "8PSK500",
+        "8PSK500F",
+        "8PSK1000",
+        "8PSK1000F",
+        "8PSK1200F"
+      ],
+      "rx_rates_hz": [
+        16000,
+        44100,
+        48000
+      ],
+      "tx_pcm": false,
+      "ptt": false,
+      "experimental": true,
+      "notes": "Original fldigi GPLv3 8PSK receivers via optional external fldigi-web WebAssembly. No live TX/rig backend."
     }
   ]
 }
