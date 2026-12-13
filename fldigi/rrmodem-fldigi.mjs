@@ -44,7 +44,7 @@ if (!target) throw new Error('Requested fldigi receive mode absent from installe
 const session=createDecoderSession(core,(event)=>{
   if (event.type!=='decoded' || !event.text) return;
   const message=String(event.text).slice(0,4096);
-  if (!message) return;
+  if (!message.trim()) return;
   process.stdout.write(JSON.stringify({type:family+'.decode',mode:chosen,text:message})+'\n');
 });
 session.handle({type:'configure',generation:0,sequence:1,
