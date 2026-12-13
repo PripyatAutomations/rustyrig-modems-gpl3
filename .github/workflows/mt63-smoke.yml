@@ -1,0 +1,19 @@
+name: Optional GPLv3 MT63 worker
+on:
+  pull_request:
+    paths: ['mt63/**', 'tests/mt63_worker.py', '.github/workflows/mt63-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mt63:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Validate optional Node MT63 worker
+        run: |
+          node --check mt63/rrmodem-mt63.mjs
+          python3 tests/mt63_worker.py mt63/rrmodem-mt63.mjs
