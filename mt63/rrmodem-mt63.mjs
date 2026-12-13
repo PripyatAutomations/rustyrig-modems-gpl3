@@ -1,4 +1,4 @@
-#!/usr/bin/env -S node --experimental-default-type=module
+#!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Optional @hamstudy/mt63 GPLv3 runtime. FD4 PCM16 mono -> FD1 JSON lines.
 // No radio/PTT/network access. TX waveforms can be generated offline but
