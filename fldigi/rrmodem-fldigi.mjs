@@ -1,4 +1,4 @@
-#!/usr/bin/env -S node --experimental-default-type=module
+#!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Optional fldigi-web WASM RX adapter, GPLv3: FD4 mono PCM -> FD1 JSONL.
 // The original upstream encoder is present in the external runtime but
