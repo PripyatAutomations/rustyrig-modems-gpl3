@@ -19,7 +19,7 @@ jobs:
           git -C "$RUNNER_TEMP/fldigi-web" checkout --detach 739174ecb182874ba595bafcd7ed5e8b4842a39e
       - name: Build optional worker launchers
         run: |
-          make rrmodem-pskr rrmodem-8psk
+          make rrmodem-pskr rrmodem-psk8
           node --check fldigi/rrmodem-fldigi.mjs
       - name: Actual GPLv3 fldigi WASM mode startup and RX-only PCM
         run: python3 tests/fldigi_worker.py "$RUNNER_TEMP/fldigi-web"
