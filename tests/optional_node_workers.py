@@ -75,18 +75,17 @@ export function createDecoderSession(core, callback) {
                RR_FLDIGI_WEB_PATH=str(base / "fldigi-web"))
 
     def receive(engine, args):
-        read_fd, write_fd = os.pipe()
-        def set_pcm_fd():
-            os.dup2(read_fd, 4)
-        worker = subprocess.Popen([str(base / f"rrmodem-{engine}"), *args],
-                                  stdout=subprocess.PIPE,
-                                  stderr=subprocess.PIPE, env=env,
-                                  pass_fds=(read_fd,), preexec_fn=set_pcm_fd)
-        os.close(read_fd)
-        try:
-            os.write(write_fd, bytes([0, 8]) * 256)
-        finally:
-            os.close(write_fd)
+        # The shell duplicates its stdin pipe to the protocol's reserved
+        # FD4 before Node starts. Python preexec_fn + pass_fds can lose that
+        # mapping (or inherit an unrelated descriptor) in subprocess cleanup.
+        worker = subprocess.Popen(
+            ["/bin/sh", "-c", 'exec 4<&0; exec "$@"', "sh",
+             str(base / f"rrmodem-{engine}"), *args],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE, env=env)
+        worker.stdin.write(bytes([0, 8]) * 256)
+        worker.stdin.close()
+        worker.stdin = None
         output, errors = worker.communicate(timeout=12)
         assert worker.returncode == 0, (engine, worker.returncode, errors.decode(errors="replace"))
         return [json.loads(line) for line in output.decode().splitlines()]
