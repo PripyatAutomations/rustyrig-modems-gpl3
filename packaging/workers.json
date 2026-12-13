@@ -146,8 +146,12 @@
     {
       "engine": "wspr",
       "executable": "rrmodem-wspr",
-      "modes": ["WSPR-2"],
-      "rx_rates_hz": [16000],
+      "modes": [
+        "WSPR-2"
+      ],
+      "rx_rates_hz": [
+        16000
+      ],
       "tx_pcm": false,
       "ptt": false,
       "experimental": true,
@@ -169,6 +173,28 @@
       "ptt": false,
       "experimental": true,
       "notes": "Receive-only PI4 146-symbol known-beacon matched detector, 4-FSK 6baud, not generic unknown-call sequential decoding; no on-air validation yet"
+    },
+    {
+      "engine": "mt63",
+      "executable": "rrmodem-mt63",
+      "modes": [
+        "500S",
+        "500L",
+        "1000S",
+        "1000L",
+        "2000S",
+        "2000L"
+      ],
+      "rx_rates_hz": [
+        8000,
+        16000,
+        44100,
+        48000
+      ],
+      "tx_pcm": false,
+      "ptt": false,
+      "experimental": true,
+      "notes": "Optional GPLv3 @hamstudy/mt63 Node runtime, upstream WIP. Offline TX encoder only; no live FD5 and no PTT. Requires separate installed JS library."
     }
   ]
 }
