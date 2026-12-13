@@ -152,6 +152,9 @@ install: all
 	  install -m 0755 "rrmodem-$$worker" "$(DESTDIR)$(MODEMDIR)/"; \
 	done
 	perl packaging/select-workers.pl packaging/workers.json "$(DESTDIR)$(PREFIX)/share/rustyrig/modems/gpl3-workers.json" $(RR_GPL3_WORKERS)
+ifneq ($(filter mt63 pskr psk8,$(RR_GPL3_WORKERS)),)
+	install -m 0644 packaging/node-runtime.package.json "$(DESTDIR)$(MODEMDIR)/package.json"
+endif
 
 clean:
 	rm -rf build rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk rrmodem-ifkp rrmodem-fsq rrmodem-rsid rrmodem-pi4 rrmodem-wspr rrmodem-mt63 rrmodem-pskr rrmodem-psk8
