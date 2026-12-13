@@ -151,7 +151,7 @@ install: all
 	@set -e; for worker in $(RR_GPL3_WORKERS); do \
 	  install -m 0755 "rrmodem-$$worker" "$(DESTDIR)$(MODEMDIR)/"; \
 	done
-	python3 packaging/select-workers.py packaging/workers.json "$(DESTDIR)$(PREFIX)/share/rustyrig/modems/gpl3-workers.json" $(RR_GPL3_WORKERS)
+	perl packaging/select-workers.pl packaging/workers.json "$(DESTDIR)$(PREFIX)/share/rustyrig/modems/gpl3-workers.json" $(RR_GPL3_WORKERS)
 
 clean:
 	rm -rf build rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk rrmodem-ifkp rrmodem-fsq rrmodem-rsid rrmodem-pi4 rrmodem-wspr rrmodem-mt63 rrmodem-pskr rrmodem-psk8
