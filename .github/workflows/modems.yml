@@ -16,6 +16,10 @@ jobs:
           path: rustyrig-testdata
       - name: Validate optional receive fixture source
         run: test -f rustyrig-testdata/tools/generate-modem-testdata.py
+      - name: Optional Node/WASM modem receive ABI smoke (mock DSP runtimes)
+        run: |
+          make rrmodem-mt63 rrmodem-pskr rrmodem-psk8
+          python3 tests/optional_node_workers.py
       - name: Build standalone GPLv3 decoders
         run: make -j2 all
       - name: RSID primary and extended identifier smoke
