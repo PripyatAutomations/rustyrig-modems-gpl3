@@ -22,7 +22,7 @@ PARALLEL ?= $(shell nproc 2>/dev/null || echo 1)
 .PHONY: all fetch test install clean deb
 # Individual worker choices are an allowlist, not a TX permission switch.
 RR_GPL3_WORKERS ?= domino contestia throb olivia psk ifkp fsq rsid pi4 wspr
-RR_GPL3_VALID := domino contestia throb olivia psk ifkp fsq rsid pi4 wspr mt63 pskr psk8
+RR_GPL3_VALID := domino contestia throb olivia psk ifkp fsq rsid pi4 wspr
 ifneq ($(strip $(filter-out $(RR_GPL3_VALID),$(RR_GPL3_WORKERS))),)
 $(error Unsupported GPL3 modem(s): $(filter-out $(RR_GPL3_VALID),$(RR_GPL3_WORKERS)))
 endif
@@ -80,18 +80,6 @@ build/liboliviamodem.a: build/olivia/oliviamodem.o
 
 rrmodem-olivia: olivia/rrmodem-olivia.cpp common/pcm-input.h build/liboliviamodem.a
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -pthread -I"$(OLIVIA_SRC)/include" $(LDFLAGS) -o "$@" "$<" build/liboliviamodem.a $(LDLIBS)
-
-rrmodem-pskr: fldigi/rrmodem-fldigi.mjs
-	cp "$<" "$@"
-	chmod 0755 "$@"
-
-rrmodem-psk8: fldigi/rrmodem-fldigi.mjs
-	cp "$<" "$@"
-	chmod 0755 "$@"
-
-rrmodem-mt63: mt63/rrmodem-mt63.mjs
-	cp "$<" "$@"
-	chmod 0755 "$@"
 
 rrmodem-wspr: wspr/rrmodem-wspr.c
 	$(CC) $(CPPFLAGS) $(CFLAGS) -std=c11 -Wall -Wextra -Wpedantic $(LDFLAGS) -o "$@" "$<" -lm
@@ -152,12 +140,10 @@ install: all
 	  install -m 0755 "rrmodem-$$worker" "$(DESTDIR)$(MODEMDIR)/"; \
 	done
 	perl packaging/select-workers.pl packaging/workers.json "$(DESTDIR)$(PREFIX)/share/rustyrig/modems/gpl3-workers.json" $(RR_GPL3_WORKERS)
-ifneq ($(filter mt63 pskr psk8,$(RR_GPL3_WORKERS)),)
-	install -m 0644 packaging/node-runtime.package.json "$(DESTDIR)$(MODEMDIR)/package.json"
-endif
+
 
 clean:
-	rm -rf build rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk rrmodem-ifkp rrmodem-fsq rrmodem-rsid rrmodem-pi4 rrmodem-wspr rrmodem-mt63 rrmodem-pskr rrmodem-psk8
+	rm -rf build rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk rrmodem-ifkp rrmodem-fsq rrmodem-rsid rrmodem-pi4 rrmodem-wspr
 
 # rrpk expects make deb and a .changes manifest in the source parent.
 deb:
