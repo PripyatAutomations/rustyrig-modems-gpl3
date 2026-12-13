@@ -7,8 +7,8 @@ RR_GPL3_WORKERS := $(foreach worker,$(GPL3_MODEMS),$(if $(filter pkg.rustyrig.gp
 ifneq ($(filter pkg.rustyrig.gpl3.pskr,$(DEB_BUILD_PROFILES)),)
 RR_GPL3_WORKERS += pskr
 endif
-ifneq ($(filter pkg.rustyrig.gpl3.8psk,$(DEB_BUILD_PROFILES)),)
-RR_GPL3_WORKERS += 8psk
+ifneq ($(filter pkg.rustyrig.gpl3.psk8,$(DEB_BUILD_PROFILES)),)
+RR_GPL3_WORKERS += psk8
 endif
 # The Node-backed, external GPLv3 MT63 modem is a strict positive opt-in.
 # Its npm library is not needed by normal package builds.
