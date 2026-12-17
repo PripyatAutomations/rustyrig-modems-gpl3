@@ -119,8 +119,8 @@ public:
     ~pipeline(){shutdown();}
     void build() {
         top_=gr::make_top_block("rrgnuradio-rx");
-        ingress_=gr::make_block_sptr<rx_source>();
-        egress_=gr::make_block_sptr<rx_sink>();
+        ingress_=gnuradio::make_block_sptr<rx_source>();
+        egress_=gnuradio::make_block_sptr<rx_sink>();
         gr::basic_block_sptr previous=ingress_;
         for(const auto& name:definition_.plugins) {
             gr::basic_block_sptr block;
