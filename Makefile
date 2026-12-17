@@ -9,6 +9,10 @@ CPPFLAGS ?=
 LDFLAGS ?=
 LDLIBS ?= -lm
 PREFIX ?= /usr
+PKG_CONFIG ?= pkg-config
+WITH_GNURADIO ?= no
+GR_PACKAGES := gnuradio-runtime gnuradio-blocks gnuradio-analog
+GR_WORKERDIR ?= $(PREFIX)/libexec/rustyrig
 MODEMDIR ?= $(PREFIX)/libexec/rustyrig/modems
 OLIVIA_SRC ?= ext/olivia-modem
 PSK_SRC ?= ext/libpsk
@@ -27,6 +31,31 @@ ifneq ($(strip $(filter-out $(RR_GPL3_VALID),$(RR_GPL3_WORKERS))),)
 $(error Unsupported GPL3 modem(s): $(filter-out $(RR_GPL3_VALID),$(RR_GPL3_WORKERS)))
 endif
 all: $(addprefix rrmodem-,$(RR_GPL3_WORKERS))
+ifeq ($(WITH_GNURADIO),yes)
+all: rrgnuradio
+endif
+
+# Separately licensed GPLv3 process. The core never links GNU Radio.
+# Nothing here introduces a GNU Radio dependency in the default build.
+.PHONY: test-gnuradio-wire test-gnuradio
+rrgnuradio: gnuradio/rrgnuradio.cpp gnuradio/wire.hpp
+	@$(PKG_CONFIG) --atleast-version=3.10 gnuradio-runtime && \
+	  $(PKG_CONFIG) --exists $(GR_PACKAGES) || \
+	  { echo "rrgnuradio requires GNU Radio 3.10 development packages (gnuradio-dev)" >&2; exit 1; }
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(shell $(PKG_CONFIG) --cflags $(GR_PACKAGES)) \
+	  -pthread -o "$@" gnuradio/rrgnuradio.cpp \
+	  $(LDFLAGS) $(shell $(PKG_CONFIG) --libs $(GR_PACKAGES))
+
+build/tests/gnuradio-wire: tests/gnuradio_wire.cpp gnuradio/wire.hpp
+	@mkdir -p build/tests
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -Wall -Wextra -Werror -o "$@" tests/gnuradio_wire.cpp
+
+test-gnuradio-wire: build/tests/gnuradio-wire
+	./build/tests/gnuradio-wire
+
+test-gnuradio: rrgnuradio test-gnuradio-wire
+	python3 tests/gnuradio_worker.py ./rrgnuradio
+
 
 # External dependency is GPL-3+ licensed Jalocha/Olivia source; never vendor
 # it into the GPLv2 application, and never overwrite an existing checkout.
@@ -120,7 +149,7 @@ build/tests/contestia-fixture: tests/contestia_fixture.cpp | fetch
 test-wspr: rrmodem-wspr
 	python3 tests/wspr_worker.py ./rrmodem-wspr
 
-test: rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk rrmodem-ifkp rrmodem-fsq rrmodem-rsid rrmodem-pi4 build/tests/contestia-fixture build/tests/pcm-rate build/tests/pi4-symbols
+test: test-gnuradio-wire rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk rrmodem-ifkp rrmodem-fsq rrmodem-rsid rrmodem-pi4 build/tests/contestia-fixture build/tests/pcm-rate build/tests/pi4-symbols
 		./rrmodem-olivia 8 500 4</dev/null </dev/null >/dev/null
 	./rrmodem-psk BPSK31 1500 4</dev/null </dev/null >/dev/null
 	./build/tests/pcm-rate
@@ -140,10 +169,13 @@ install: all
 	  install -m 0755 "rrmodem-$$worker" "$(DESTDIR)$(MODEMDIR)/"; \
 	done
 	perl packaging/select-workers.pl packaging/workers.json "$(DESTDIR)$(PREFIX)/share/rustyrig/modems/gpl3-workers.json" $(RR_GPL3_WORKERS)
+ifeq ($(WITH_GNURADIO),yes)
+	install -Dm0755 rrgnuradio "$(DESTDIR)$(GR_WORKERDIR)/rrgnuradio"
+endif
 
 
 clean:
-	rm -rf build rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk rrmodem-ifkp rrmodem-fsq rrmodem-rsid rrmodem-pi4 rrmodem-wspr
+	rm -rf build rrgnuradio rrmodem-domino rrmodem-contestia rrmodem-throb rrmodem-olivia rrmodem-psk rrmodem-ifkp rrmodem-fsq rrmodem-rsid rrmodem-pi4 rrmodem-wspr
 
 # rrpk expects make deb and a .changes manifest in the source parent.
 deb:

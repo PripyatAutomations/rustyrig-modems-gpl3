@@ -74,6 +74,60 @@ mode tables, 1/2/4 baud timing and forward/reverse support. AFC, timing
 recovery, weak-signal robustness and independent on-air verification
 are still to do. These workers are *not* claimed to be RF-proven.
 
+## Optional native GNU Radio worker
+
+`rrgnuradio` is a **separate GPLv3-or-later executable**, built only on
+request. It does not link `librustyrig` or load Python.
+
+On Debian Trixie:
+
+```sh
+sudo apt install gnuradio-dev
+make rrgnuradio
+make test-gnuradio
+sudo make install WITH_GNURADIO=yes
+```
+
+Normal `make`, default Debian packages, and the ordinary modem worker
+selection are unchanged. The optional binary installs to
+`/usr/libexec/rustyrig/rrgnuradio`.
+
+The worker communicates solely using RRGR v1 32-byte binary headers
+and RRGI v1 PREPARE manifests on stdin/stdout. It has an explicit
+PREPARE → PREPARED → ACTIVATE → DATA → STOP lifecycle, bounded buffers,
+strict frame/sample-rate validation and a supervised GNU Radio 3.10
+scheduler. Only the host can decide to start the executable.
+
+**First capability:** one CF32LE I/Q input (signal type 7), one F32LE
+REAL output (signal type 8), exact same sample clock, linear connected
+islands of `gr:complex_to_mag`, `gr:complex_to_real`,
+`gr:quadrature_demod_cf`, and `gr:multiply_const_ff`. The latter uses
+a fixed unity gain until the typed property transport is available.
+These blocks are real GNU Radio C++ components, not emulated DSP.
+`gr:complex_to_mag` provides an AM-envelope starting point;
+`gr:complex_to_real` is **not** a complete SSB demodulator.
+No FIR/DDC tuning, arbitrary topologies, multiple boundaries, PCM
+format conversion, transmit processing or hardware access are claimed.
+
+Input DATA frames are limited to 8,192 complex samples, contain two
+little-endian IEEE float32 values per I/Q sample, and must be monotonic
+in sequence number. Output DATA uses little-endian float32. On a
+discontinuity the flowgraph restarts to avoid carrying filter/demod
+state across unrelated capture epochs. Only a successfully prepared
+island is allowed to activate. The worker cannot open a radio or grant
+PTT. Incorrect manifests and unsupported plugin names fail closed.
+
+`make test-gnuradio-wire` verifies the standalone protocol parser
+without GNU Radio installed. `make test-gnuradio` also launches the
+actual native scheduler for an IQ→magnitude synthetic signal test.
+These tests require a configured GNU Radio toolchain for the latter;
+no GUI or physical SDR is involved.
+
+**Still to integrate:** a client/server host-side worker supervisor,
+typed provider properties in the PREPARE manifest, stream bridge and
+clocks, full host authorization and revisioned graph activation.
+Building this worker does not make a schematic automatically executable.
+
 ## Optional MT63 and PSK Robust / 8PSK RX adapters
 
 The three existing GPLv3 Node bridges are **experimental RX only** and
