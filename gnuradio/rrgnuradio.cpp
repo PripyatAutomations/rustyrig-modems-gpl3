@@ -7,7 +7,7 @@
 #include <gnuradio/blocks/complex_to_real.h>
 #include <gnuradio/blocks/multiply_const.h>
 #include <gnuradio/io_signature.h>
-#include <gnuradio/make_block_sptr.h>
+#include <gnuradio/sptr_magic.h>
 #include <gnuradio/sync_block.h>
 #include <gnuradio/top_block.h>
 #include <algorithm>
