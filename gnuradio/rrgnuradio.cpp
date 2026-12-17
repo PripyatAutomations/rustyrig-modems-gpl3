@@ -6,6 +6,7 @@
 #include <gnuradio/blocks/complex_to_mag.h>
 #include <gnuradio/blocks/complex_to_real.h>
 #include <gnuradio/blocks/multiply_const.h>
+#include <gnuradio/gr_complex.h>
 #include <gnuradio/io_signature.h>
 #include <gnuradio/sptr_magic.h>
 #include <gnuradio/sync_block.h>
