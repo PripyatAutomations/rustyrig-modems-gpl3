@@ -128,38 +128,13 @@ typed provider properties in the PREPARE manifest, stream bridge and
 clocks, full host authorization and revisioned graph activation.
 Building this worker does not make a schematic automatically executable.
 
-## Optional MT63 and PSK Robust / 8PSK RX adapters
+## Unsupported Node.js / WebAssembly modem bridges
 
-The three existing GPLv3 Node bridges are **experimental RX only** and
-separately opt-in via rrpk `menuconfig` (MT63, PSKR, 8PSK).
-The Debian binary installs each wrapper only when its positive
-`pkg.rustyrig.gpl3.mt63`, `.pskr`, or `.psk8` build profile is selected.
-The actual decoder engines are **not** bundled or fetched automatically.
-
-- `rrmodem-mt63`: Node + a separately installed `@hamstudy/mt63`
-  module. Install it in `/usr/libexec/rustyrig/modems/node_modules/`
-  or point `RR_MT63_MODULE_PATH` at an absolute ES module source file.
-  Use modes `500S/L`, `1000S/L`, `2000S/L`.
-- `rrmodem-pskr` and `rrmodem-psk8`: Node + a separately installed
-  GPLv3 `fldigi-web` runtime. Set `RR_FLDIGI_WEB_PATH` to its root,
-  default `/usr/share/rustyrig/fldigi-web`. It must contain
-  `web/fldigi-core.js`, `web/fldigi-core.wasm`, and
-  `web/decoder-session.js`.
-
-Each accepts PCM16 little-endian mono on FD4 at its declared 16, 44.1
-or 48 kHz rate and emits JSONL decode records on FD1. RustyRig checks
-that the external runtime is present before offering launch. No FD5, PTT,
-rig access or transmit permissions are granted.
-
-To exercise process/IPC behavior *without* installing the upstream DSP:
-
-```sh
-python3 tests/optional_node_workers.py
-```
-
-These deterministic mock-DSP smoke tests do not prove on-air decoding
-or upstream decoder compatibility. Test known-good RF recordings before
-calling a mode production-ready.
+The experimental Node.js MT63 and fldigi-web WebAssembly wrappers have been
+retired from RustyRig's build configuration and packaging. No npm install,
+Node.js runtime, or JavaScript/WASM modem decoder is required or bundled by
+this repository. MT63, PSK Robust and 8PSK are **not** currently supported
+workers; they may return only as independently implemented native decoders.
 
 ## Build and test
 
